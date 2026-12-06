@@ -14,6 +14,7 @@ proportion to their size. Validation and test splits are signer-independent.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import random
@@ -26,7 +27,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from .data import (SignDataset, SpellDataset, build_alphabet, build_vocab, collate_spell, read_index,
-                   save_json, signer_split)
+                   save_json, seed_worker, signer_split)
 from .model import ModelConfig, MultiLingualSignModel, ctc_greedy_decode
 from .spec import FS_MAX_FRAMES, MAX_FRAMES
 
@@ -58,11 +59,17 @@ def edit_distance(a: list, b: list) -> int:
 class Task:
     def __init__(self, lang: str, kind: str, splits: dict, vocab: list[str], args):
         self.lang, self.kind, self.vocab = lang, kind, vocab
-        cls, frames = (SignDataset, MAX_FRAMES) if kind == "sign" else (SpellDataset, FS_MAX_FRAMES)
         collate = None if kind == "sign" else collate_spell
+
+        def dataset(name: str):
+            if kind == "sign":
+                return SignDataset(splits[name], vocab, MAX_FRAMES, train=name == "train", seed=args.seed,
+                                   cache=args.cache)
+            return SpellDataset(splits[name], vocab, FS_MAX_FRAMES, train=name == "train", seed=args.seed)
+
         self.loaders = {
-            name: DataLoader(cls(splits[name], vocab, frames, train=name == "train", seed=args.seed),
-                             batch_size=args.batch, shuffle=name == "train", num_workers=args.workers,
+            name: DataLoader(dataset(name), batch_size=args.batch, shuffle=name == "train",
+                             num_workers=args.workers, worker_init_fn=seed_worker,
                              persistent_workers=args.workers > 0,  # avoids re-spawning workers each epoch on Windows
                              collate_fn=collate, drop_last=name == "train" and len(splits[name]) > args.batch)
             for name in ("train", "val", "test")
@@ -110,6 +117,16 @@ def score(metrics: dict) -> float:
     return metrics.get("top1", metrics.get("score", 0.0))
 
 
+@torch.no_grad()
+def ema_update(ema: nn.Module, model: nn.Module, decay: float) -> None:
+    """Exponential moving average of the weights: a smoother model that usually generalizes better."""
+    for e, p in zip(ema.state_dict().values(), model.state_dict().values()):
+        if e.dtype.is_floating_point:
+            e.mul_(decay).add_(p.detach(), alpha=1 - decay)
+        else:
+            e.copy_(p)
+
+
 def build_model(args, vocabs: dict, alphabets: dict) -> MultiLingualSignModel:
     if args.init:
         ckpt = torch.load(args.init, map_location="cpu", weights_only=False)
@@ -125,7 +142,7 @@ def build_model(args, vocabs: dict, alphabets: dict) -> MultiLingualSignModel:
         print(f"initialised {len(keep)}/{len(own)} tensors from {args.init}")
     else:
         model = MultiLingualSignModel(ModelConfig(
-            dim=args.dim, transformer_layers=args.layers, dropout=args.dropout,
+            dim=args.dim, transformer_layers=args.layers, dropout=args.dropout, head_dropout=args.head_dropout,
             vocab_sizes={l: len(v) for l, v in vocabs.items()},
             fs_alphabet_sizes={l: len(a) for l, a in alphabets.items()}))
     if args.freeze_layers:
@@ -147,7 +164,11 @@ def main() -> None:
     ap.add_argument("--dim", type=int, default=192)
     ap.add_argument("--layers", type=int, default=4)
     ap.add_argument("--dropout", type=float, default=0.2)
+    ap.add_argument("--head-dropout", type=float, default=0.2, help="dropout before the classifier")
     ap.add_argument("--smoothing", type=float, default=0.1)
+    ap.add_argument("--ema", type=float, default=0.0, help="weight EMA decay, e.g. 0.999 (0 = off)")
+    ap.add_argument("--cache", action="store_true", help="hold the selected landmarks in memory")
+    ap.add_argument("--amp", action="store_true", help="mixed precision on CUDA")
     ap.add_argument("--min-count", type=int, default=1, help="drop glosses with fewer training clips")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--seed", type=int, default=42)
@@ -191,10 +212,14 @@ def main() -> None:
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1.0, (s + 1) / max(1, warm)) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total))))
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
+    amp = args.amp and device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
+    # Evaluated and saved in place of the raw weights when --ema is on; same architecture, so export is unchanged.
+    ema = copy.deepcopy(model).eval() if args.ema else None
 
     meta = {"vocabs": vocabs, "alphabets": alphabets, "args": {k: str(v) for k, v in vars(args).items()}}
     save_json(meta, args.out / "meta.json")
-    best, history = -1.0, []
+    best, history, step = -1.0, [], 0
     for epoch in range(1, args.epochs + 1):
         model.train()
         t0, losses = time.time(), []
@@ -203,26 +228,33 @@ def main() -> None:
         random.shuffle(schedule)
         for task in schedule:
             batch = next(iters[task.name])
-            loss = step_loss(model, task, batch, device, ctc, args.smoothing)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                loss = step_loss(model, task, batch, device, ctc, args.smoothing)
             opt.zero_grad(set_to_none=True)
-            loss.backward()
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             nn.utils.clip_grad_norm_(params, 1.0)
-            opt.step(); sched.step()
+            scaler.step(opt); scaler.update(); sched.step()
+            step += 1
+            if ema is not None:
+                ema_update(ema, model, min(args.ema, (1 + step) / (10 + step)))  # warm up the average
             losses.append(loss.item())
-        val = {t.name: evaluate(model, t, "val", device) for t in tasks}
+        scored = ema if ema is not None else model
+        val = {t.name: evaluate(scored, t, "val", device) for t in tasks}
         mean = float(np.mean([score(v) for v in val.values()]))
         history.append({"epoch": epoch, "loss": float(np.mean(losses)) if losses else None, "val": val})
         summary = "  ".join(f"{k} " + " ".join(f"{m}={v:.3f}" for m, v in r.items() if m != "n")
                             for k, r in val.items())
-        print(f"epoch {epoch:3d}  loss {history[-1]['loss']:.3f}  {summary}  ({time.time() - t0:.0f}s)")
-        ckpt = {"model": model.state_dict(), "config": model.config_dict(), **meta, "epoch": epoch, "val": val}
+        print(f"epoch {epoch:3d}  loss {history[-1]['loss']:.3f}  {summary}  ({time.time() - t0:.0f}s)", flush=True)
+        ckpt = {"model": scored.state_dict(), "config": model.config_dict(), **meta, "epoch": epoch, "val": val}
         torch.save(ckpt, args.out / "last.pt")
         if mean > best:
             best = mean
             torch.save(ckpt, args.out / "best.pt")
 
-    model.load_state_dict(torch.load(args.out / "best.pt", map_location=device, weights_only=False)["model"])
-    test = {t.name: evaluate(model, t, "test", device) for t in tasks}
+    scored = ema if ema is not None else model
+    scored.load_state_dict(torch.load(args.out / "best.pt", map_location=device, weights_only=False)["model"])
+    test = {t.name: evaluate(scored, t, "test", device) for t in tasks}
     save_json({"history": history, "test": test}, args.out / "metrics.json")
     print("test (unseen signers):", json.dumps(test))
 

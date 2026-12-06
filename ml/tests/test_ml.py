@@ -65,6 +65,17 @@ def test_sign_library_drops_rarely_seen_hand():
     assert np.isnan(ref[:, SPEC["groups"]["left_hand"]]).all()
 
 
+def test_cached_dataset_matches_disk(tmp_path):
+    prepare_synthetic(tmp_path, classes=3, signers=2, per_signer=2)
+    samples = read_index(tmp_path)
+    vocab = sorted({s.target for s in samples})
+    disk, cached = (SignDataset(samples, vocab, 64, train=False, cache=c) for c in (False, True))
+    for i in range(len(samples)):
+        (a, ma, ya), (b, mb, yb) = disk[i], cached[i]
+        assert ya == yb and torch.equal(ma, mb)
+        assert torch.allclose(a, b, atol=2e-2), "cache is float16; differences beyond rounding mean a bug"
+
+
 def test_preprocess_shapes_and_padding():
     feat = preprocess(synthetic_clip(0, np.random.default_rng(0), 100), max_frames=64)
     assert feat.shape == (64, FEATURE_DIM) and np.isfinite(feat).all()

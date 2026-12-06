@@ -28,6 +28,7 @@ class ModelConfig:
     heads: int = 4
     ff_mult: int = 2
     dropout: float = 0.2
+    head_dropout: float = 0.2  # before the classifier; high values regularize well on ISLR
     max_frames: int = FS_MAX_FRAMES
     vocab_sizes: dict[str, int] = field(default_factory=dict)      # lang -> n glosses
     fs_alphabet_sizes: dict[str, int] = field(default_factory=dict)  # lang -> n chars (blank excluded)
@@ -82,7 +83,7 @@ class MultiLingualSignModel(nn.Module):
         super().__init__()
         self.cfg = cfg
         self.encoder = SignEncoder(cfg)
-        self.drop = nn.Dropout(cfg.dropout)
+        self.drop = nn.Dropout(cfg.head_dropout)
         self.heads = nn.ModuleDict({lang: nn.Linear(cfg.dim, n) for lang, n in cfg.vocab_sizes.items()})
         self.fs_heads = nn.ModuleDict({lang: nn.Linear(cfg.dim, n + 1)  # +1 = CTC blank at index 0
                                        for lang, n in cfg.fs_alphabet_sizes.items()})

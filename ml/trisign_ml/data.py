@@ -67,20 +67,36 @@ def build_alphabet(samples: list[Sample]) -> list[str]:
 
 
 class SignDataset(Dataset):
-    def __init__(self, samples: list[Sample], vocab: list[str], max_frames: int, train: bool, seed: int = 0):
+    def __init__(self, samples: list[Sample], vocab: list[str], max_frames: int, train: bool, seed: int = 0,
+                 cache: bool = False):
         known = set(vocab)
         self.samples = [s for s in samples if s.target in known]
         self.lookup = {g: i for i, g in enumerate(vocab)}
         self.max_frames, self.train = max_frames, train
         self.rng = np.random.default_rng(seed)
+        # The clips hold all 543 landmarks; keeping only the selected, normalized points in memory
+        # (about 1.5 GB for Kaggle ISLR) removes the disk reads that otherwise bound each epoch.
+        self.cached: list[np.ndarray] | None = None
+        if cache:
+            self.cached = []
+            for n, s in enumerate(self.samples, 1):
+                self.cached.append(self.base(np.load(s.file).astype(np.float32)).astype(np.float16))
+                if n % 20000 == 0:
+                    print(f"  cached {n}/{len(self.samples)} clips", flush=True)
 
     def __len__(self) -> int:
         return len(self.samples)
 
-    def features(self, frames: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def base(self, frames: np.ndarray) -> np.ndarray:
+        """The deterministic part: selected points, handless frames dropped, resampled, normalized."""
         xy = drop_handless(select(frames))
         # Resample a little above the limit when training so speed augmentation has room.
-        xy = normalize(resample(xy, self.max_frames * (2 if self.train else 1)))
+        return normalize(resample(xy, self.max_frames * (2 if self.train else 1)))
+
+    def features(self, frames: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return self.finish(self.base(frames))
+
+    def finish(self, xy: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         if self.train:
             xy = augment(xy, self.rng)
         xy = resample(xy, self.max_frames)
@@ -88,8 +104,18 @@ class SignDataset(Dataset):
 
     def __getitem__(self, i: int):
         s = self.samples[i]
-        feat, mask = self.features(np.load(s.file).astype(np.float32))
+        if self.cached is not None:
+            feat, mask = self.finish(self.cached[i].astype(np.float32))
+        else:
+            feat, mask = self.features(np.load(s.file).astype(np.float32))
         return torch.from_numpy(feat), torch.from_numpy(mask), self.lookup[s.target]
+
+
+def seed_worker(worker_id: int) -> None:
+    """Give every DataLoader worker its own augmentation stream (they start as copies of one dataset)."""
+    info = torch.utils.data.get_worker_info()
+    if info is not None and hasattr(info.dataset, "rng"):
+        info.dataset.rng = np.random.default_rng(info.seed % 2**32)
 
 
 class SpellDataset(SignDataset):

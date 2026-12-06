@@ -8,3 +8,5 @@ ml/models/
 web/public/models/
 backend/data/sign_library/*.json
 .env
+/kaggle_results*/
+web/public/models_*/

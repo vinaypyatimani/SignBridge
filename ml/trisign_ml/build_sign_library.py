@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .data import read_index
+from .data import gloss, read_index
 from .preprocess import normalize, select
 
 
@@ -68,18 +68,18 @@ def main() -> None:
         by_gloss[s.target].append(s.file)
     allowed = set(by_gloss)
     if a.glosses:
-        allowed &= {l.strip() for l in a.glosses.read_text(encoding="utf-8").splitlines() if l.strip()}
+        allowed &= {gloss(l) for l in a.glosses.read_text(encoding="utf-8").splitlines() if l.strip()}
     if a.verified:
         with open(a.verified, newline="", encoding="utf-8") as f:
-            allowed &= {r["gloss"] for r in csv.DictReader(f)}
+            allowed &= {gloss(r["gloss"]) for r in csv.DictReader(f)}
 
     signs = {}
-    for gloss in sorted(allowed):
-        files = by_gloss[gloss][: a.max_clips]
+    for g in sorted(allowed):
+        files = by_gloss[g][: a.max_clips]
         ref = reference([np.load(f).astype(np.float32) for f in files], a.frames)
         if not np.isfinite(ref).any():
             continue
-        signs[gloss] = {"n_clips": len(files),
+        signs[g] = {"n_clips": len(files),
                         "frames": np.round(np.nan_to_num(ref, nan=0.0), 3).tolist()}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps({"lang": a.lang, "fps": 20, "frames": a.frames,

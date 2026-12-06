@@ -31,11 +31,17 @@ class Sample:
     signer: str
 
 
+def gloss(label: str) -> str:
+    """Glosses are uppercase everywhere (phrase packs, sign library, recognizer); datasets differ."""
+    return label.strip().upper()
+
+
 def read_index(root: str | Path, kind: str = "sign") -> list[Sample]:
     root = Path(root)
     key = "label" if kind == "sign" else "phrase"
     with open(root / "index.csv", newline="", encoding="utf-8") as f:
-        return [Sample(root / r["file"], r[key], r["signer"]) for r in csv.DictReader(f)]
+        return [Sample(root / r["file"], gloss(r[key]) if kind == "sign" else r[key], r["signer"])
+                for r in csv.DictReader(f)]
 
 
 def signer_split(samples: list[Sample], val_frac: float = 0.1, test_frac: float = 0.1,

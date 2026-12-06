@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
+from .data import gloss
 from .model import ModelConfig, MultiLingualSignModel
 from .spec import FEATURE_DIM, SPEC
 
@@ -70,6 +71,7 @@ def main() -> None:
     model, ckpt = load(a.checkpoint)
     q = not a.no_quantize
     for lang, labels in ckpt["vocabs"].items():
+        labels = [gloss(l) for l in labels]  # checkpoints trained before glosses were normalized
         p = export_one(SignHead(model, lang), a.out / lang / "signs.onnx", SPEC["max_frames"], "probs", q)
         (a.out / lang / "signs.json").write_text(json.dumps({"labels": labels}, ensure_ascii=False), encoding="utf-8")
         print(f"{lang}: {p} ({p.stat().st_size / 1e6:.1f} MB, {len(labels)} glosses)")

@@ -5,7 +5,10 @@
 
 For each gloss, up to ``--max-clips`` clips are normalized, resampled to
 ``--frames`` frames and combined by per-point median, which smooths away one
-signer's idiosyncrasies. Only glosses in ``--verified`` (gloss column) are
+signer's idiosyncrasies. Left-dominant clips are mirrored first so every clip
+signs with the same hand, and a hand seen in fewer than half the clips is left
+out (written as zeros), so the median never pairs one signer's active hand with
+another signer's resting arm. Only glosses in ``--verified`` (gloss column) are
 written when that file is given: the library should hold signs a Deaf reviewer
 has checked.
 """
@@ -14,13 +17,18 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import warnings
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
 from .data import gloss, read_index
-from .preprocess import normalize, select
+from .preprocess import mirror, normalize, select
+from .spec import SPEC
+
+LEFT_HAND = np.array(SPEC["groups"]["left_hand"])
+RIGHT_HAND = np.array(SPEC["groups"]["right_hand"])
 
 
 def fill_gaps(xy: np.ndarray) -> np.ndarray:
@@ -47,9 +55,26 @@ def resample_linear(xy: np.ndarray, frames: int) -> np.ndarray:
     return xy[lo] * (1 - w) + xy[hi] * w
 
 
-def reference(clips: list[np.ndarray], frames: int) -> np.ndarray:
-    stack = np.stack([resample_linear(fill_gaps(normalize(select(c))), frames) for c in clips])
-    return np.nanmedian(stack, axis=0)
+def seen(xy: np.ndarray, hand: np.ndarray) -> int:
+    """Frames in which the hand was detected."""
+    return int(np.isfinite(xy[:, hand, 0]).any(axis=1).sum())
+
+
+def right_dominant(xy: np.ndarray) -> np.ndarray:
+    """Mirror clips where the left hand does the signing, so all clips share one dominant hand."""
+    return mirror(xy) if seen(xy, LEFT_HAND) > seen(xy, RIGHT_HAND) else xy
+
+
+def reference(clips: list[np.ndarray], frames: int, min_share: float = 0.5) -> np.ndarray:
+    prepared = [right_dominant(normalize(select(c))) for c in clips]
+    for hand in (LEFT_HAND, RIGHT_HAND):
+        if np.mean([seen(xy, hand) > 0 for xy in prepared]) < min_share:
+            for xy in prepared:
+                xy[:, hand] = np.nan
+    stack = np.stack([resample_linear(fill_gaps(xy), frames) for xy in prepared])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN for a dropped hand is expected
+        return np.nanmedian(stack, axis=0)
 
 
 def main() -> None:

@@ -7,11 +7,12 @@ import numpy as np
 import pytest
 import torch
 
+from trisign_ml.build_sign_library import reference
 from trisign_ml.data import SignDataset, read_index, signer_split
 from trisign_ml.model import ModelConfig, MultiLingualSignModel, ctc_greedy_decode
 from trisign_ml.prepare import prepare_synthetic, synthetic_clip
 from trisign_ml.preprocess import mirror, normalize, pad, preprocess, select
-from trisign_ml.spec import FEATURE_DIM, N_POINTS, SPEC
+from trisign_ml.spec import FEATURE_DIM, LHAND0, N_POINTS, RHAND0, SPEC
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -36,6 +37,32 @@ def test_normalize_centres_shoulders():
 def test_mirror_twice_is_identity():
     xy = normalize(select(synthetic_clip(2, np.random.default_rng(0), 20)))
     assert np.allclose(mirror(mirror(xy)), xy, equal_nan=True)
+
+
+def _one_handed(rng, hand_offset):
+    """A synthetic clip where only the hand starting at ``hand_offset`` is detected."""
+    clip = synthetic_clip(3, rng, 24)
+    other = LHAND0 if hand_offset == RHAND0 else RHAND0
+    clip[:, other:other + 21] = np.nan
+    return clip
+
+
+def test_sign_library_mirrors_left_dominant_clips():
+    rng = np.random.default_rng(0)
+    clips = [_one_handed(rng, RHAND0) for _ in range(3)] + [_one_handed(rng, LHAND0) for _ in range(2)]
+    ref = reference(clips, frames=16)
+    right, left = SPEC["groups"]["right_hand"], SPEC["groups"]["left_hand"]
+    assert np.isfinite(ref[:, right]).all(), "left-handed clips should land on the dominant hand"
+    assert np.isnan(ref[:, left]).all(), "a hand in no clip after mirroring must stay missing"
+
+
+def test_sign_library_drops_rarely_seen_hand():
+    rng = np.random.default_rng(1)
+    clips = [_one_handed(rng, RHAND0) for _ in range(3)]
+    clips.append(synthetic_clip(3, rng, 24))  # one signer also shows the other hand
+    ref = reference(clips, frames=16)
+    assert np.isfinite(ref[:, SPEC["groups"]["right_hand"]]).all()
+    assert np.isnan(ref[:, SPEC["groups"]["left_hand"]]).all()
 
 
 def test_preprocess_shapes_and_padding():

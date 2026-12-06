@@ -14,6 +14,19 @@
   --radius-panel: 18px;
   --radius-control: 10px;
   --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Signing avatar: plain dark top like an interpreter's, so the hands stand out against it. */
+  --avatar-skin: #d9a07c;
+  --avatar-skin-light: #ecc1a2;
+  --avatar-skin-shade: #b57a58;
+  --avatar-skin-edge: #8c5a3e;
+  --avatar-hair: #2b1d16;
+  --avatar-shirt: #2f3c4b;
+  --avatar-shirt-shade: #212b37;
+  --avatar-shirt-edge: #18202a;
+  --avatar-lip: #b2625a;
+  --avatar-mouth: #4f2020;
+  --avatar-eye: #f7f3ef;
+  --avatar-iris: #4b3527;
   color-scheme: light;
 }
 
@@ -30,6 +43,7 @@
     --speaker-tint: #24264b;
     --attention: #f0aa3c;
     --attention-tint: #3a2c12;
+    --avatar-shirt-edge: #55667a; /* the dark top needs a lighter rim on the dark panel */
     color-scheme: dark;
   }
 }

@@ -14,7 +14,9 @@ def _rotation(deg: float) -> np.ndarray:
     return np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]], dtype=np.float32)
 
 
-def augment(xy: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+def augment(xy: np.ndarray, rng: np.random.Generator, time_mask: bool = True) -> np.ndarray:
+    """``time_mask=False`` for fingerspelling: blanking whole frames could erase a letter the
+    CTC target still expects."""
     xy = xy.copy()
     # Mirror: covers left-handed signers and doubles the data.
     if rng.random() < 0.5:
@@ -49,7 +51,7 @@ def augment(xy: np.ndarray, rng: np.random.Generator) -> np.ndarray:
         s = rng.integers(0, len(xy) - 3)
         xy[s:s + rng.integers(2, 6), HANDS[int(rng.random() < 0.5)]] = np.nan
     # Time mask: blank a short span of whole frames, so no single moment decides the sign.
-    if rng.random() < 0.3 and len(xy) > 10:
+    if time_mask and rng.random() < 0.3 and len(xy) > 10:
         span = int(rng.integers(1, max(2, len(xy) // 8)))
         s = int(rng.integers(0, len(xy) - span))
         xy[s:s + span] = np.nan

@@ -97,12 +97,16 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
       // Collect until the hands rest for half a second, then decode the whole word.
       const hands = [...SPEC.groups.left_hand, ...SPEC.groups.right_hand];
       const visible = hands.some((p) => Number.isFinite(frame[SPEC.indices[p] * 3]));
+      // Once a word has started, keep every frame (as the training clips do): brief tracking gaps
+      // between letters carry timing. Trailing rest frames are cut before decoding.
       if (visible) { spellBuffer.current.push(frame); spellRest.current = 0; }
-      else if (spellBuffer.current.length) spellRest.current++;
+      else if (spellBuffer.current.length) { spellBuffer.current.push(frame); spellRest.current++; }
       setSigning(visible);
-      if (spellBuffer.current.length >= FS_MAX_FRAMES || (spellRest.current > 15 && spellBuffer.current.length > 8)) {
-        const frames = spellBuffer.current.splice(0);
-        rec?.spell(frames, leftHanded).then((w) => w && onSpelled(w));
+      const rest = spellRest.current, signed = spellBuffer.current.length - rest;
+      if (spellBuffer.current.length >= FS_MAX_FRAMES || rest > 15) {
+        const frames = spellBuffer.current.splice(0).slice(0, signed);
+        spellRest.current = 0;
+        if (signed > 8) rec?.spell(frames, leftHanded).then((w) => w.trim() && onSpelled(w.trim()));
       }
       return;
     }

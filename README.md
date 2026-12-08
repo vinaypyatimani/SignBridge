@@ -88,6 +88,8 @@ python -m trisign_ml.prepare kaggle-fs --src ~/data/asl-fingerspelling --out ../
 python -m trisign_ml.prepare videos --src ~/data/asl-citizen/clips.csv --out ../data/ase/citizen
 ```
 
+`kaggle-fs` keeps only the 104 landmarks the model uses (about 4–5 GB for the main set; add `--supplemental` for the extra phrases). To train fingerspelling on its own and add it next to an existing sign model, use `ml/notebooks/kaggle_train_asl_fingerspelling.ipynb`, then copy `spell.onnx` and `spell.json` into `web/public/models/ase/`.
+
 To train one language on several sources, list them: `--signs ase=../data/ase/signs,../data/ase/citizen`. Signer ids should be unique across sources (prefix them, e.g. `citizen-P12`).
 
 **2. Train ASL** (Phase 1)

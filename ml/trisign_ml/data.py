@@ -21,7 +21,7 @@ import torch
 from torch.utils.data import Dataset
 
 from .augment import augment
-from .preprocess import drop_handless, mirror, normalize, pad, resample, select, to_features
+from .preprocess import drop_handless, normalize, pad, resample, select, to_features
 
 
 @dataclass
@@ -121,22 +121,36 @@ def seed_worker(worker_id: int) -> None:
 class SpellDataset(SignDataset):
     """Fingerspelling: target is a character sequence (1-based indices, 0 = CTC blank)."""
 
-    def __init__(self, samples: list[Sample], alphabet: list[str], max_frames: int, train: bool, seed: int = 0):
-        self.samples = [s for s in samples if s.target]
+    def __init__(self, samples: list[Sample], alphabet: list[str], max_frames: int, train: bool, seed: int = 0,
+                 cache: bool = False):
         self.lookup = {c: i + 1 for i, c in enumerate(alphabet)}
+        # CTC needs at least one frame per letter (two between repeated letters); longer phrases cannot fit.
+        self.samples = [s for s in samples if s.target and len(s.target) * 2 <= max_frames]
         self.max_frames, self.train = max_frames, train
         self.rng = np.random.default_rng(seed)
+        self.cached: list[np.ndarray] | None = None
+        if cache:
+            self.cached = []
+            for n, s in enumerate(self.samples, 1):
+                self.cached.append(self.base(np.load(s.file).astype(np.float32)).astype(np.float16))
+                if n % 20000 == 0:
+                    print(f"  cached {n}/{len(self.samples)} clips", flush=True)
 
-    def features(self, frames: np.ndarray):
+    def base(self, frames: np.ndarray) -> np.ndarray:
         # Fingerspelling keeps every frame: handless frames carry timing between letters.
-        xy = normalize(resample(select(frames), self.max_frames))
-        if self.train and self.rng.random() < 0.5:
-            xy = mirror(xy)
-        return pad(to_features(xy), self.max_frames)
+        return normalize(resample(select(frames), self.max_frames * (2 if self.train else 1)))
+
+    def finish(self, xy: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        if self.train:
+            xy = augment(xy, self.rng, time_mask=False)
+        return pad(to_features(resample(xy, self.max_frames)), self.max_frames)
 
     def __getitem__(self, i: int):
         s = self.samples[i]
-        feat, mask = self.features(np.load(s.file).astype(np.float32))
+        if self.cached is not None:
+            feat, mask = self.finish(self.cached[i].astype(np.float32))
+        else:
+            feat, mask = self.features(np.load(s.file).astype(np.float32))
         target = [self.lookup[c] for c in s.target if c in self.lookup]
         return torch.from_numpy(feat), torch.from_numpy(mask), torch.tensor(target, dtype=torch.long)
 

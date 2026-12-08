@@ -65,7 +65,8 @@ class Task:
             if kind == "sign":
                 return SignDataset(splits[name], vocab, MAX_FRAMES, train=name == "train", seed=args.seed,
                                    cache=args.cache)
-            return SpellDataset(splits[name], vocab, FS_MAX_FRAMES, train=name == "train", seed=args.seed)
+            return SpellDataset(splits[name], vocab, FS_MAX_FRAMES, train=name == "train", seed=args.seed,
+                                cache=args.cache)
 
         self.loaders = {
             name: DataLoader(dataset(name), batch_size=args.batch, shuffle=name == "train",
@@ -219,7 +220,8 @@ def main() -> None:
 
     meta = {"vocabs": vocabs, "alphabets": alphabets, "args": {k: str(v) for k, v in vars(args).items()}}
     save_json(meta, args.out / "meta.json")
-    best, history, step = -1.0, [], 0
+    # Fingerspelling scores 1 - CER, which is below -1 while the model still emits too many letters.
+    best, history, step = -math.inf, [], 0
     for epoch in range(1, args.epochs + 1):
         model.train()
         t0, losses = time.time(), []

@@ -151,6 +151,46 @@ def test_train_and_export_end_to_end(tmp_path):
     assert probs.shape == (1, 6) and np.isclose(probs.sum(), 1, atol=1e-3)
 
 
+def test_kaggle_fs_compact_matches_full_selection(tmp_path):
+    """Compact conversion keeps exactly the points select() takes from a full 543-point frame."""
+    pd = pytest.importorskip("pandas")
+    pytest.importorskip("pyarrow")
+    from trisign_ml.prepare import OFFSETS, SIZES, prepare_kaggle_fs
+    from trisign_ml.data import SpellDataset
+
+    rng = np.random.default_rng(0)
+    full = {7: synthetic_clip(1, rng, 30), 9: synthetic_clip(2, rng, 25)}
+    rows = []
+    for seq, clip in full.items():
+        for t, frame in enumerate(clip):
+            r = {"sequence_id": seq, "frame": t}
+            for part, off in OFFSETS.items():
+                for i in range(SIZES[part]):
+                    for c, axis in enumerate("xyz"):
+                        r[f"{axis}_{part}_{i}"] = frame[off + i, c]
+            rows.append(r)
+    (tmp_path / "train_landmarks").mkdir()
+    pd.DataFrame(rows).set_index("sequence_id").to_parquet(tmp_path / "train_landmarks" / "1.parquet")
+    pd.DataFrame({"path": ["train_landmarks/1.parquet"] * 2, "sequence_id": [7, 9],
+                  "participant_id": [1, 2], "phrase": ["anna", "3 creek"]}).to_csv(tmp_path / "train.csv", index=False)
+
+    prepare_kaggle_fs(tmp_path, tmp_path / "out")
+    samples = read_index(tmp_path / "out", "spell")
+    assert [s.target for s in samples] == ["anna", "3 creek"]
+    for s, clip in zip(samples, full.values()):
+        compact = np.load(s.file)
+        assert compact.shape == (len(clip), N_POINTS, 2)
+        assert np.allclose(select(compact), select(clip), atol=1e-3, equal_nan=True)
+
+    alphabet = sorted({c for s in samples for c in s.target})
+    disk, cached = (SpellDataset(samples, alphabet, 192, train=False, cache=c) for c in (False, True))
+    for i in range(len(samples)):
+        (a, ma, ya), (b, mb, yb) = disk[i], cached[i]
+        assert torch.equal(ya, yb) and torch.equal(ma, mb) and torch.allclose(a, b, atol=2e-2)
+    x, m, y = SpellDataset(samples, alphabet, 192, train=True, seed=1, cache=True)[0]
+    assert x.shape == (192, FEATURE_DIM) and m.sum() > 0 and len(y) == 4
+
+
 def test_fingerspelling_training_step(tmp_path):
     from trisign_ml.prepare import IndexWriter
     rng = np.random.default_rng(0)

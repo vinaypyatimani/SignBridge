@@ -18,10 +18,15 @@ EPS = 1e-6
 
 
 def select(frames: np.ndarray) -> np.ndarray:
-    """(T, 543, 3) holistic frames -> (T, N, 2) selected x, y (NaN where missing)."""
+    """(T, 543, 3) holistic frames -> (T, N, 2) selected x, y (NaN where missing).
+
+    Clips that were already reduced to the N selected points (``prepare --compact``) pass through.
+    """
     frames = np.asarray(frames, dtype=np.float32)
+    if frames.ndim == 3 and frames.shape[1] == N_POINTS and frames.shape[2] >= 2:
+        return frames[..., :2]
     if frames.ndim != 3 or frames.shape[1] != SPEC["n_holistic"]:
-        raise ValueError(f"expected (T, {SPEC['n_holistic']}, 2|3), got {frames.shape}")
+        raise ValueError(f"expected (T, {SPEC['n_holistic']} or {N_POINTS}, 2|3), got {frames.shape}")
     return frames[:, _IDX, :2]
 
 

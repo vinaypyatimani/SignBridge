@@ -50,6 +50,11 @@ def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
                        allow_origin_regex=settings.cors_origin_regex, allow_methods=["*"], allow_headers=["*"])
     app.state.agent = agent
 
+    @app.get("/", include_in_schema=False)
+    def root():
+        # The API has no pages; point anyone opening the bare URL at the health check.
+        return {"service": "TriSign API", "health": "/api/health", "docs": "/docs"}
+
     @app.get("/api/health")
     def health():
         return {"ok": True, "llm": llm_provider(settings) or "rule-based fallback",

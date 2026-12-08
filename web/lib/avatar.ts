@@ -5,8 +5,10 @@
 // The library builder mirrors left-handed signers, so the signing (dominant) hand is
 // always the `right_hand` group, which appears on the image left. A hand the library
 // does not have is written as zeros; complete() puts a relaxed hand at that wrist.
+import { handshapeFor, placeHandshape } from "./handshapes";
 import { SPEC } from "./preprocess";
 
+/** Points are [x, y] from the library, or [x, y, depth] for generated hands (depth: towards the viewer). */
 export type Frame = number[][];
 type V = readonly number[];
 type P = [number, number];
@@ -93,11 +95,30 @@ export function restFrame(now: number, motion: boolean): Frame {
   return REST.map((p) => [p[0], p[1] + dy]);
 }
 
-/** Dominant hand raised beside the face, palm forward, for fingerspelling a letter. */
-export function spellFrame(lift: number): Frame {
+// Fingerspelling: the dominant hand beside the chin, palm to the viewer, hand a little larger
+// than the library's median so the handshape reads clearly.
+const SPELL_WRIST: P = [-0.47, 0.04], SPELL_ELBOW: P = [-0.82, 0.52], SPELL_HAND = 0.3;
+
+/**
+ * Dominant hand forming a fingerspelled letter or digit. `t` in [0, 1] runs through the letter
+ * (J and Z move); `shift` slides the hand sideways, used for a repeated letter.
+ * Characters without a handshape get a relaxed raised hand.
+ */
+export function spellFrame(ch: string, t = 0.5, shift = 0): Frame {
   const f = REST.map((p) => [...p]);
-  const dir = unit([0.12, -1]);
-  setArm(f, ARMS[1], [-0.78, 0.5], [-0.5, 0.08 - lift], dir, perpTowards(dir, [1, 0]));
+  const shape = handshapeFor(ch);
+  const wrist: P = [SPELL_WRIST[0] + shift, SPELL_WRIST[1]];
+  if (!shape) {
+    const dir = unit([0.12, -1]);
+    setArm(f, ARMS[1], SPELL_ELBOW, wrist, dir, perpTowards(dir, [1, 0]));
+    return f;
+  }
+  const arm = ARMS[1];
+  const hand = placeHandshape(shape, wrist, SPELL_HAND, 1, t);
+  hand.forEach((p, i) => (f[arm.hand[i]] = p));
+  f[arm.elbow] = [SPELL_ELBOW[0] + shift * 0.5, SPELL_ELBOW[1]];
+  f[arm.wrist] = [...hand[0]];
+  arm.knuckles.forEach((k, i) => (f[k] = [...hand[[17, 5, 2][i]]]));
   return f;
 }
 
@@ -128,7 +149,12 @@ export function smooth(frames: Frame[], passes = 2): Frame[] {
 }
 
 export function blend(a: Frame, b: Frame, w: number): Frame {
-  return w >= 1 ? b : a.map((p, k) => mix(p, b[k], w));
+  if (w >= 1) return b;
+  return a.map((p, k) => {
+    const q = b[k], r: number[] = mix(p, q, w);
+    if (p.length > 2 || q.length > 2) r.push((p[2] ?? 0) + ((q[2] ?? 0) - (p[2] ?? 0)) * w);
+    return r;
+  });
 }
 
 /** Frame at a fractional index, interpolated so playback is smooth at any frame rate. */
@@ -178,6 +204,15 @@ function capsule(ctx: CanvasRenderingContext2D, a: V, b: V, ra: number, rb: numb
   ctx.closePath();
 }
 
+/** A #rrggbb colour lightened (k > 0) or darkened (k < 0); other colour forms pass through. */
+function shadeHex(c: string, k: number): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(c.trim());
+  if (!m) return c;
+  const n = parseInt(m[1], 16);
+  const ch = (v: number) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k));
+  return `rgb(${ch(n >> 16)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
+}
+
 function polygon(ctx: CanvasRenderingContext2D, pts: V[]) {
   ctx.beginPath();
   pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
@@ -185,7 +220,8 @@ function polygon(ctx: CanvasRenderingContext2D, pts: V[]) {
 }
 
 export function drawAvatar(ctx: CanvasRenderingContext2D, f: Frame, width: number, height: number, pal: Palette, blink: boolean) {
-  const s = height / 2.4, ox = width / 2, oy = height * 0.41; // fits raised hands and the waist
+  // Head to waist: about 25% larger than a full upper body, so handshapes read clearly.
+  const s = height / 1.95, ox = width / 2, oy = height * 0.44;
   const X = (p: V): P => [ox + p[0] * s, oy + p[1] * s];
   ctx.save();
   ctx.lineCap = "round";
@@ -240,8 +276,31 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, f: Frame, width: numbe
   ctx.closePath();
   ctx.fillStyle = top;
   ctx.fill();
+  ctx.save();
+  ctx.clip();
+  // Body turns away at the sides; a soft light falls on the chest.
+  const [lx] = X(add(shA, [-0.14 * k, 0])), [rx] = X(add(shB, [0.14 * k, 0]));
+  const sides = ctx.createLinearGradient(lx, 0, rx, 0);
+  sides.addColorStop(0, "rgba(0,0,0,0.28)");
+  sides.addColorStop(0.22, "rgba(0,0,0,0)");
+  sides.addColorStop(0.45, "rgba(255,255,255,0.06)");
+  sides.addColorStop(0.78, "rgba(0,0,0,0)");
+  sides.addColorStop(1, "rgba(0,0,0,0.32)");
+  ctx.fillStyle = sides;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
   ctx.strokeStyle = pal.shirtEdge;
   ctx.lineWidth = 2;
+  ctx.stroke();
+  // Ribbed crew collar.
+  ctx.beginPath();
+  ctx.moveTo(...X(neckA));
+  ctx.quadraticCurveTo(...X(add(mid, [0, 0.1 * k])), ...X(neckB));
+  ctx.strokeStyle = pal.shirtShade;
+  ctx.lineWidth = Math.max(3, 0.03 * s);
+  ctx.stroke();
+  ctx.strokeStyle = pal.shirtEdge;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
   // Head in its own tilted frame: hair behind, ears, face, hair in front.
@@ -262,9 +321,13 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, f: Frame, width: numbe
   ctx.beginPath();
   ctx.rect(-hw * 2, -hh * 2, hw * 4, hh * 2.1);
   ctx.clip();
-  ctx.fillStyle = pal.hair;
+  const hairBack = ctx.createRadialGradient(-hw * 0.3, -hh * 0.9, hh * 0.1, 0, -hh * 0.2, hh * 1.3);
+  hairBack.addColorStop(0, shadeHex(pal.hair, 0.35));
+  hairBack.addColorStop(0.6, pal.hair);
+  hairBack.addColorStop(1, shadeHex(pal.hair, -0.4));
+  ctx.fillStyle = hairBack;
   ctx.beginPath();
-  ctx.ellipse(0, -hh * 0.12, hw * 1.12, hh * 1.08, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -hh * 0.16, hw * 1.16, hh * 1.1, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
   ctx.fillStyle = pal.skin;
@@ -284,18 +347,64 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, f: Frame, width: numbe
   ctx.fillStyle = skin;
   ctx.fill();
   ctx.stroke();
+  // Cheeks and the jaw in soft shade, then the hairline with a side part and a sheen.
+  ctx.save();
+  facePath(1);
+  ctx.clip();
+  for (const x of [-1, 1]) {
+    const blush = ctx.createRadialGradient(x * hw * 0.52, hh * 0.28, 0, x * hw * 0.52, hh * 0.28, hw * 0.34);
+    blush.addColorStop(0, "rgba(214,110,96,0.22)");
+    blush.addColorStop(1, "rgba(214,110,96,0)");
+    ctx.fillStyle = blush;
+    ctx.fillRect(-hw, -hh, hw * 2, hh * 2);
+  }
+  const jaw = ctx.createLinearGradient(0, hh * 0.5, 0, hh);
+  jaw.addColorStop(0, "rgba(0,0,0,0)");
+  jaw.addColorStop(1, "rgba(80,40,20,0.16)");
+  ctx.fillStyle = jaw;
+  ctx.fillRect(-hw, -hh, hw * 2, hh * 2);
+  ctx.restore();
   ctx.save();
   facePath(1.05);
   ctx.clip();
-  ctx.fillStyle = pal.hair;
-  ctx.beginPath();
-  ctx.moveTo(-hw * 1.1, -hh * 0.02);
-  ctx.quadraticCurveTo(-hw * 0.55, -hh * 0.66, hw * 0.05, -hh * 0.58);
-  ctx.quadraticCurveTo(hw * 0.7, -hh * 0.52, hw * 1.1, -hh * 0.08);
-  ctx.lineTo(hw * 1.1, -hh * 1.2);
-  ctx.lineTo(-hw * 1.1, -hh * 1.2);
-  ctx.closePath();
+  const fringe = () => {
+    ctx.beginPath();
+    ctx.moveTo(-hw * 1.1, -hh * 0.05);
+    ctx.quadraticCurveTo(-hw * 0.95, -hh * 0.5, -hw * 0.45, -hh * 0.62);
+    ctx.quadraticCurveTo(-hw * 0.3, -hh * 0.5, -hw * 0.28, -hh * 0.6);
+    ctx.quadraticCurveTo(hw * 0.35, -hh * 0.72, hw * 0.85, -hh * 0.42);
+    ctx.quadraticCurveTo(hw * 1.02, -hh * 0.3, hw * 1.1, -hh * 0.02);
+    ctx.lineTo(hw * 1.1, -hh * 1.2);
+    ctx.lineTo(-hw * 1.1, -hh * 1.2);
+    ctx.closePath();
+  };
+  const hairFront = ctx.createLinearGradient(-hw, -hh, hw, -hh * 0.4);
+  hairFront.addColorStop(0, shadeHex(pal.hair, 0.2));
+  hairFront.addColorStop(1, shadeHex(pal.hair, -0.25));
+  // Shadow of the hairline on the forehead, then the hair over it.
+  ctx.save();
+  facePath(1);
+  ctx.clip();
+  ctx.translate(0, hh * 0.05);
+  fringe();
+  ctx.fillStyle = "rgba(60,30,15,0.18)";
   ctx.fill();
+  ctx.restore();
+  fringe();
+  ctx.fillStyle = hairFront;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.lineWidth = Math.max(1.5, hw * 0.05);
+  ctx.beginPath();
+  ctx.moveTo(-hw * 0.2, -hh * 0.92);
+  ctx.quadraticCurveTo(hw * 0.4, -hh * 0.95, hw * 0.75, -hh * 0.62);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(0,0,0,0.25)";
+  ctx.lineWidth = Math.max(1, hw * 0.025);
+  ctx.beginPath();
+  ctx.moveTo(-hw * 0.3, -hh * 0.62);
+  ctx.quadraticCurveTo(-hw * 0.32, -hh * 0.85, -hw * 0.2, -hh * 1.05);
+  ctx.stroke();
   ctx.restore();
   ctx.restore();
 
@@ -340,6 +449,14 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, f: Frame, width: numbe
     ctx.moveTo(-ew * 1.05, eh * 0.1);
     ctx.quadraticCurveTo(0, blink ? eh * 0.5 : -eh * 1.65, ew * 1.05, eh * 0.1);
     ctx.stroke();
+    if (!blink) { // upper-lid crease
+      ctx.strokeStyle = pal.skinShade;
+      ctx.lineWidth = Math.max(1, 0.014 * ds);
+      ctx.beginPath();
+      ctx.moveTo(-ew * 0.8, -eh * 1.1);
+      ctx.quadraticCurveTo(0, -eh * 2.5, ew * 0.9, -eh * 0.9);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -399,27 +516,88 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, f: Frame, width: numbe
       ctx.fillStyle = colour;
       ctx.fill();
     }
+    // Sleeve volume: each segment shaded across its width like a cylinder.
+    for (const [a, b, ra, rb] of [[add(sh, [0, 0.03 * sw]), el, 0.09, 0.075], [el, cuff, 0.078, 0.06]] as const) {
+      const pa = X(a), pb = X(b), u = unit(sub(pb, pa)), n: P = [-u[1], u[0]];
+      const r = Math.max(ra, rb) * s * sw, m = mix(pa, pb, 0.5);
+      const g = ctx.createLinearGradient(m[0] + n[0] * r, m[1] + n[1] * r, m[0] - n[0] * r, m[1] - n[1] * r);
+      g.addColorStop(0, "rgba(0,0,0,0.26)");
+      g.addColorStop(0.45, "rgba(255,255,255,0.05)");
+      g.addColorStop(0.7, "rgba(255,255,255,0.02)");
+      g.addColorStop(1, "rgba(0,0,0,0.2)");
+      ctx.beginPath();
+      capsule(ctx, pa, pb, ra * s * sw, rb * s * sw);
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
 
-    const edge = Math.max(1.2, hs * 0.025);
+    drawHand(ctx, hand, arm.hand.map((i) => f[i][2] ?? 0), hs, pal);
+  }
+  ctx.restore();
+}
+
+/**
+ * One hand: palm and five fingers drawn back to front. Depth (towards the viewer) comes with
+ * generated handshapes; library hands have none and keep a fixed order (palm, pinky .. thumb).
+ */
+function drawHand(ctx: CanvasRenderingContext2D, hand: P[], depth: number[], hs: number, pal: Palette) {
+  const edge = Math.max(1.2, hs * 0.022);
+  const avg = (idx: number[]) => idx.reduce((a, i) => a + depth[i], 0) / idx.length;
+  const parts: { z: number; order: number; draw: () => void }[] = [];
+
+  parts.push({ z: avg(PALM), order: 0, draw: () => {
     polygon(ctx, PALM.map((i) => hand[i]));
     for (const [pad, colour] of [[2 * edge, pal.skinEdge], [0, pal.skin]] as const) {
-      ctx.lineWidth = hs * 0.2 + pad;
+      ctx.lineWidth = hs * 0.22 + pad;
       ctx.strokeStyle = colour;
       ctx.fillStyle = colour;
       ctx.stroke();
       ctx.fill();
     }
-    for (const [chain, r] of FINGERS) {
+    // Soft shading towards the little-finger side and the heel of the hand.
+    const g = ctx.createLinearGradient(...hand[5], ...hand[17]);
+    g.addColorStop(0, "rgba(255,255,255,0)");
+    g.addColorStop(1, "rgba(0,0,0,0.10)");
+    polygon(ctx, PALM.map((i) => hand[i]));
+    ctx.fillStyle = g;
+    ctx.fill();
+  } });
+
+  FINGERS.forEach(([chain, r], order) => {
+    const full = chain;
+    parts.push({ z: avg(full), order: order + 1, draw: () => {
+      const radius = (j: number) => r * hs * (1 - 0.08 * j);
       for (const [pad, colour] of [[edge, pal.skinEdge], [0, pal.skin]] as const) {
         ctx.beginPath();
-        for (let j = 0; j < chain.length - 1; j++)
-          capsule(ctx, hand[chain[j]], hand[chain[j + 1]], r * hs * (1 - 0.07 * j) + pad, r * hs * (0.93 - 0.07 * j) + pad);
+        for (let j = 0; j < full.length - 1; j++) capsule(ctx, hand[full[j]], hand[full[j + 1]], radius(j) + pad, radius(j + 1) + pad);
         ctx.fillStyle = colour;
         ctx.fill();
       }
-    }
-  }
-  ctx.restore();
+      // Highlight along the finger and creases at the two joints give it volume.
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = pal.skinLight;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = r * hs * 0.55;
+      ctx.beginPath();
+      full.forEach((k, j) => (j ? ctx.lineTo(...hand[k]) : ctx.moveTo(...hand[k])));
+      ctx.stroke();
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = pal.skinShade;
+      ctx.lineWidth = Math.max(1, hs * 0.012);
+      for (const j of [1, 2]) {
+        const a = hand[full[j]], dir = unit(sub(hand[full[j + 1]], hand[full[j - 1]]));
+        const n: P = [-dir[1], dir[0]], w = radius(j) * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(a[0] + n[0] * w, a[1] + n[1] * w);
+        ctx.lineTo(a[0] - n[0] * w, a[1] - n[1] * w);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } });
+  });
+
+  parts.sort((a, b) => a.z - b.z || a.order - b.order).forEach((p) => p.draw());
 }
 
 /** A letter (fingerspelling without a recording) beside the raised hand, or a short text at the bottom. */
@@ -428,7 +606,7 @@ export function drawBadge(ctx: CanvasRenderingContext2D, item: { letter?: string
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   if (item.letter) {
-    const size = height * 0.24, x = width * 0.06, y = height * 0.14;
+    const size = height * 0.17, x = width * 0.05, y = height * 0.06;
     ctx.fillStyle = pal.surface;
     ctx.beginPath();
     ctx.roundRect(x, y, size, size, size * 0.18);

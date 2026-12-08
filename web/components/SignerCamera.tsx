@@ -31,6 +31,7 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
   const [status, setStatus] = useState<string | null>(null);
   const [live, setLive] = useState<Candidate[]>([]);
   const [signing, setSigning] = useState(false);
+  const [canSpell, setCanSpell] = useState(true);
   const landmarker = useRef<HolisticLandmarker | null>(null);
   const recognizer = useRef<Recognizer | null>(null);
   const segmenter = useRef(new Segmenter());
@@ -47,6 +48,7 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
       .then((r) => {
         if (cancelled) return;
         recognizer.current = r;
+        setCanSpell(r.canSpell);
         setStatus(r.canSign ? null : t.noModel);
       })
       .catch((e) => !cancelled && setStatus(`Recognition model failed to load: ${e instanceof Error ? e.message : e}`));
@@ -153,6 +155,7 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
         )}
       </div>
       {status && <p className="status" role="status">{status}</p>}
+      {spelling && !canSpell && <p className="status" role="status">{t.noSpellModel}</p>}
     </div>
   );
 }

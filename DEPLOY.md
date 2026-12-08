@@ -39,6 +39,24 @@ between requests, so the API runs as an always-on Docker container on Render.
    the embedding model). When it is live, open `https://<your-service>.onrender.com/api/health`.
    You should see `"ok": true, "llm": "openai", "library": {"ase": 250, ...}`.
 
+### Alternative: free plan, without the Blueprint
+
+Render → **New + → Web Service** → connect the repository, then:
+
+| Field | Value |
+|---|---|
+| Language / Runtime | Docker |
+| Region | Frankfurt (EU Central) |
+| Root Directory | `backend` |
+| Dockerfile Path | `./Dockerfile` |
+| Instance Type | Free |
+| Environment | `OPENAI_API_KEY`, `TRISIGN_CORS_ORIGINS` (`http://localhost:3000` for now), `TRISIGN_EMBEDDINGS=off`, `TRISIGN_LLM_MODEL=gpt-4o-mini` |
+| Advanced → Health Check Path | `/api/health` |
+
+Then **Deploy Web Service**. `render.yaml` is not used in this case. The free instance sleeps after
+15 minutes without traffic and takes ~30–60 s to wake: open the site a minute before a demo and wait
+for the green connection dot. Upgrade any time under Settings → Instance Type.
+
 ## 2. Web app on Vercel
 
 1. Vercel dashboard → **Add New → Project** → import the `SignBridge` repository.

@@ -14,7 +14,9 @@ const EASE_MS = 220;    // glide from the previous pose into each sign or letter
 const SETTLE_MS = 450;  // glide back to rest after the last sign
 const BLINK_EVERY_MS = 4300, BLINK_MS = 130;
 
-type Step = { label: string; frames?: Frame[]; letter?: string; text?: string; ms: number };
+type Step = { label: string; frames?: Frame[]; letter?: string; repeat?: boolean; text?: string; ms: number };
+
+const LETTER_MS = 700, MOVING_LETTER_MS = 1100; // J and Z trace a path
 
 function steps(items: SequenceItem[], fps: number): Step[] {
   const prepared = (frames: number[][][]) => smooth(frames.map(complete));
@@ -22,9 +24,10 @@ function steps(items: SequenceItem[], fps: number): Step[] {
   for (const it of items) {
     if (it.type === "sign") out.push({ label: it.gloss, frames: prepared(it.frames), ms: (it.frames.length / fps) * 1000 });
     else if (it.type === "spell")
-      for (const l of it.letters)
-        out.push(l.frames ? { label: l.letter, frames: prepared(l.frames), ms: (l.frames.length / fps) * 1000 }
-                          : { label: l.letter, letter: l.letter, ms: 650 });
+      it.letters.forEach((l, i) => out.push(l.frames
+        ? { label: l.letter, frames: prepared(l.frames), ms: (l.frames.length / fps) * 1000 }
+        : { label: l.letter, letter: l.letter, repeat: i > 0 && it.letters[i - 1].letter === l.letter,
+            ms: /[JZ]/i.test(l.letter) ? MOVING_LETTER_MS : LETTER_MS }));
     else out.push({ label: it.text, text: it.text, ms: 1400 });
   }
   return out;
@@ -55,7 +58,8 @@ export default function SignPlayer({ sequence, speed, emptyText }: { sequence: S
         const step = plan[i];
         const elapsed = Math.max(0, now - stepStart);
         const target = step.frames ? sample(step.frames, (elapsed / 1000) * fps)
-          : step.letter ? spellFrame(0.03 * Math.sin(Math.min(1, elapsed / 220) * Math.PI)) // small lift marks each letter
+          // A repeated letter slides a little towards the body's midline, as signers do.
+          : step.letter ? spellFrame(step.letter, elapsed / step.ms, step.repeat ? 0.08 * ease(elapsed / 250) : 0)
           : restFrame(now, motion);
         pose = blend(from, target, ease(elapsed / EASE_MS));
         if (!step.frames) badge = step;
@@ -77,7 +81,7 @@ export default function SignPlayer({ sequence, speed, emptyText }: { sequence: S
 
   return (
     <figure className="player">
-      <canvas ref={canvas} width={640} height={480} aria-label={sequence ? `Signing: ${sequence.glosses.join(" ")}` : emptyText} />
+      <canvas ref={canvas} width={960} height={720} aria-label={sequence ? `Signing: ${sequence.glosses.join(" ")}` : emptyText} />
       <figcaption>
         {sequence ? (
           <>

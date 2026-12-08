@@ -1,342 +1,165 @@
 {
  "mode": "doctor",
  "title": {
-  "en": "Doctor",
-  "de": "Arztpraxis",
-  "es": "Médico"
+  "en": "Medical appointment",
+  "de": "Arzttermin",
+  "es": "Cita médica"
  },
- "note": "Draft gloss sequences. Have Deaf signers of each language review them before use.",
- "phrases": [
-  {
-   "id": "why-here",
-   "text": {
-    "en": "What brings you here today?",
-    "de": "Was führt Sie heute zu mir?",
-    "es": "¿Qué le trae hoy por aquí?"
-   },
-   "gloss": {
-    "ase": [
-     "TODAY",
-     "YOU",
-     "COME",
-     "WHY"
-    ],
-    "gsg": [
-     "HEUTE",
-     "DU",
-     "KOMMEN",
-     "WARUM"
-    ],
-    "ssp": [
-     "HOY",
-     "TÚ",
-     "VENIR",
-     "POR-QUÉ"
-    ]
-   }
-  },
-  {
-   "id": "headache",
-   "text": {
-    "en": "I have a headache.",
-    "de": "Ich habe Kopfschmerzen.",
-    "es": "Me duele la cabeza."
-   },
-   "gloss": {
-    "ase": [
-     "ME",
-     "HEADACHE"
-    ],
-    "gsg": [
-     "ICH",
-     "KOPFSCHMERZEN"
-    ],
-    "ssp": [
-     "YO",
-     "DOLOR-CABEZA"
-    ]
-   }
-  },
-  {
-   "id": "where-hurt",
-   "text": {
-    "en": "Where does it hurt?",
-    "de": "Wo tut es weh?",
-    "es": "¿Dónde le duele?"
-   },
-   "gloss": {
-    "ase": [
-     "HURT",
-     "WHERE"
-    ],
-    "gsg": [
-     "SCHMERZ",
-     "WO"
-    ],
-    "ssp": [
-     "DOLOR",
-     "DÓNDE"
-    ]
-   }
-  },
-  {
-   "id": "how-long",
-   "text": {
-    "en": "How long have you had the pain?",
-    "de": "Seit wann haben Sie die Schmerzen?",
-    "es": "¿Desde cuándo tiene el dolor?"
-   },
-   "gloss": {
-    "ase": [
-     "PAIN",
-     "HOW-LONG"
-    ],
-    "gsg": [
-     "SCHMERZ",
-     "SEIT-WANN"
-    ],
-    "ssp": [
-     "DOLOR",
-     "DESDE-CUÁNDO"
-    ]
-   }
-  },
-  {
-   "id": "since-yesterday",
-   "text": {
-    "en": "Since yesterday.",
-    "de": "Seit gestern.",
-    "es": "Desde ayer."
-   },
-   "gloss": {
-    "ase": [
-     "SINCE",
-     "YESTERDAY"
-    ],
-    "gsg": [
-     "SEIT",
-     "GESTERN"
-    ],
-    "ssp": [
-     "DESDE",
-     "AYER"
-    ]
-   }
-  },
-  {
-   "id": "fever",
-   "text": {
-    "en": "Do you have a fever?",
-    "de": "Haben Sie Fieber?",
-    "es": "¿Tiene fiebre?"
-   },
-   "gloss": {
-    "ase": [
-     "FEVER",
-     "YOU"
-    ],
-    "gsg": [
-     "FIEBER",
-     "DU"
-    ],
-    "ssp": [
-     "FIEBRE",
-     "TÚ"
-    ]
-   }
-  },
-  {
-   "id": "allergy",
-   "text": {
-    "en": "Are you allergic to any medicine?",
-    "de": "Sind Sie gegen Medikamente allergisch?",
-    "es": "¿Es alérgico a algún medicamento?"
-   },
-   "gloss": {
-    "ase": [
-     "MEDICINE",
-     "ALLERGIC",
-     "YOU"
-    ],
-    "gsg": [
-     "MEDIKAMENT",
-     "ALLERGIE",
-     "DU"
-    ],
-    "ssp": [
-     "MEDICAMENTO",
-     "ALERGIA",
-     "TÚ"
-    ]
-   }
-  },
-  {
-   "id": "dose",
-   "text": {
-    "en": "Take one tablet twice a day for five days.",
-    "de": "Nehmen Sie fünf Tage lang zweimal täglich eine Tablette.",
-    "es": "Tome una pastilla dos veces al día durante cinco días."
-   },
-   "gloss": {
-    "ase": [
-     "PILL",
-     "ONE",
-     "TWICE",
-     "EVERY-DAY",
-     "FIVE",
-     "DAY"
-    ],
-    "gsg": [
-     "TABLETTE",
-     "EINS",
-     "ZWEIMAL",
-     "TÄGLICH",
-     "FÜNF",
-     "TAG"
-    ],
-    "ssp": [
-     "PASTILLA",
-     "UNA",
-     "DOS-VECES",
-     "CADA-DÍA",
-     "CINCO",
-     "DÍA"
-    ]
-   }
-  },
-  {
-   "id": "come-back",
-   "text": {
-    "en": "Please come back if it gets worse.",
-    "de": "Bitte kommen Sie wieder, wenn es schlimmer wird.",
-    "es": "Vuelva si empeora, por favor."
-   },
-   "gloss": {
-    "ase": [
-     "WORSE",
-     "COME-BACK",
-     "PLEASE"
-    ],
-    "gsg": [
-     "SCHLIMMER",
-     "WIEDERKOMMEN",
-     "BITTE"
-    ],
-    "ssp": [
-     "PEOR",
-     "VOLVER",
-     "POR-FAVOR"
-    ]
-   }
-  },
-  {
-   "id": "interpreter",
-   "text": {
-    "en": "I need an interpreter.",
-    "de": "Ich brauche einen Dolmetscher.",
-    "es": "Necesito un intérprete."
-   },
-   "gloss": {
-    "ase": [
-     "ME",
-     "NEED",
-     "INTERPRETER"
-    ],
-    "gsg": [
-     "ICH",
-     "BRAUCHEN",
-     "DOLMETSCHER"
-    ],
-    "ssp": [
-     "YO",
-     "NECESITAR",
-     "INTÉRPRETE"
-    ]
-   }
-  }
+ "note": "Medical appointment phrase base used for retrieval. Gloss sequences are drafts: have Deaf signers of each language review them before use. ASL glosses use the recognizer's label names where it knows the sign (OWIE = hurt/pain, MINEMY = my, HAVETO, WEUS, THANKYOU, CALLONPHONE).",
+ "topics": [
+  "check-in",
+  "communication",
+  "exam",
+  "follow-up",
+  "history",
+  "medication",
+  "symptoms",
+  "tests",
+  "treatment"
  ],
- "vocabulary": {
-  "ase": [
-   "ALLERGIC",
-   "COME",
-   "COME-BACK",
-   "DAY",
-   "EVERY-DAY",
-   "FEVER",
-   "FIVE",
-   "HEADACHE",
-   "HOW-LONG",
-   "HURT",
-   "INTERPRETER",
-   "ME",
-   "MEDICINE",
-   "NEED",
-   "ONE",
-   "PAIN",
-   "PILL",
-   "PLEASE",
-   "SINCE",
-   "TODAY",
-   "TWICE",
-   "WHERE",
-   "WHY",
-   "WORSE",
-   "YESTERDAY",
-   "YOU"
-  ],
-  "gsg": [
-   "ALLERGIE",
-   "BITTE",
-   "BRAUCHEN",
-   "DOLMETSCHER",
-   "DU",
-   "EINS",
-   "FIEBER",
-   "FÜNF",
-   "GESTERN",
-   "HEUTE",
-   "ICH",
-   "KOMMEN",
-   "KOPFSCHMERZEN",
-   "MEDIKAMENT",
-   "SCHLIMMER",
-   "SCHMERZ",
-   "SEIT",
-   "SEIT-WANN",
-   "TABLETTE",
-   "TAG",
-   "TÄGLICH",
-   "WARUM",
-   "WIEDERKOMMEN",
-   "WO",
-   "ZWEIMAL"
-  ],
-  "ssp": [
-   "ALERGIA",
-   "AYER",
-   "CADA-DÍA",
-   "CINCO",
-   "DESDE",
-   "DESDE-CUÁNDO",
-   "DOLOR",
-   "DOLOR-CABEZA",
-   "DOS-VECES",
-   "DÍA",
-   "DÓNDE",
-   "FIEBRE",
-   "HOY",
-   "INTÉRPRETE",
-   "MEDICAMENTO",
-   "NECESITAR",
-   "PASTILLA",
-   "PEOR",
-   "POR-FAVOR",
-   "POR-QUÉ",
-   "TÚ",
-   "UNA",
-   "VENIR",
-   "VOLVER",
-   "YO"
-  ]
- }
+ "phrases": [
+  {"id": "why-here", "topic": "symptoms", "text": {"en": "What brings you here today?", "de": "Was führt Sie heute zu mir?", "es": "¿Qué le trae hoy por aquí?"}, "gloss": {"ase": ["TODAY", "YOU", "COME", "WHY"], "gsg": ["HEUTE", "DU", "KOMMEN", "WARUM"], "ssp": ["HOY", "TÚ", "VENIR", "POR-QUÉ"]}},
+  {"id": "headache", "topic": "symptoms", "text": {"en": "I have a headache.", "de": "Ich habe Kopfschmerzen.", "es": "Me duele la cabeza."}, "gloss": {"ase": ["ME", "HEAD", "OWIE"], "gsg": ["ICH", "KOPFSCHMERZEN"], "ssp": ["YO", "DOLOR-CABEZA"]}},
+  {"id": "where-hurt", "topic": "symptoms", "text": {"en": "Where does it hurt?", "de": "Wo tut es weh?", "es": "¿Dónde le duele?"}, "gloss": {"ase": ["OWIE", "WHERE"], "gsg": ["SCHMERZ", "WO"], "ssp": ["DOLOR", "DÓNDE"]}},
+  {"id": "how-long", "topic": "symptoms", "text": {"en": "How long have you had the pain?", "de": "Seit wann haben Sie die Schmerzen?", "es": "¿Desde cuándo tiene el dolor?"}, "gloss": {"ase": ["OWIE", "HOW-LONG"], "gsg": ["SCHMERZ", "SEIT-WANN"], "ssp": ["DOLOR", "DESDE-CUÁNDO"]}},
+  {"id": "since-yesterday", "topic": "symptoms", "text": {"en": "Since yesterday.", "de": "Seit gestern.", "es": "Desde ayer."}, "gloss": {"ase": ["SINCE", "YESTERDAY"], "gsg": ["SEIT", "GESTERN"], "ssp": ["DESDE", "AYER"]}},
+  {"id": "fever", "topic": "symptoms", "text": {"en": "Do you have a fever?", "de": "Haben Sie Fieber?", "es": "¿Tiene fiebre?"}, "gloss": {"ase": ["FEVER", "YOU"], "gsg": ["FIEBER", "DU"], "ssp": ["FIEBRE", "TÚ"]}},
+  {"id": "allergy", "topic": "history", "text": {"en": "Are you allergic to any medicine?", "de": "Sind Sie gegen Medikamente allergisch?", "es": "¿Es alérgico a algún medicamento?"}, "gloss": {"ase": ["MEDICINE", "ALLERGIC", "YOU"], "gsg": ["MEDIKAMENT", "ALLERGIE", "DU"], "ssp": ["MEDICAMENTO", "ALERGIA", "TÚ"]}},
+  {"id": "dose", "topic": "medication", "text": {"en": "Take one tablet twice a day for five days.", "de": "Nehmen Sie fünf Tage lang zweimal täglich eine Tablette.", "es": "Tome una pastilla dos veces al día durante cinco días."}, "gloss": {"ase": ["PILL", "ONE", "TWICE", "EVERY-DAY", "FIVE", "DAY"], "gsg": ["TABLETTE", "EINS", "ZWEIMAL", "TÄGLICH", "FÜNF", "TAG"], "ssp": ["PASTILLA", "UNA", "DOS-VECES", "CADA-DÍA", "CINCO", "DÍA"]}},
+  {"id": "come-back", "topic": "follow-up", "text": {"en": "Please come back if it gets worse.", "de": "Bitte kommen Sie wieder, wenn es schlimmer wird.", "es": "Vuelva si empeora, por favor."}, "gloss": {"ase": ["WORSE", "COME-BACK", "PLEASE"], "gsg": ["SCHLIMMER", "WIEDERKOMMEN", "BITTE"], "ssp": ["PEOR", "VOLVER", "POR-FAVOR"]}},
+  {"id": "interpreter", "topic": "communication", "text": {"en": "I need an interpreter.", "de": "Ich brauche einen Dolmetscher.", "es": "Necesito un intérprete."}, "gloss": {"ase": ["ME", "NEED", "INTERPRETER"], "gsg": ["ICH", "BRAUCHEN", "DOLMETSCHER"], "ssp": ["YO", "NECESITAR", "INTÉRPRETE"]}},
+  {"id": "checkin-appointment", "topic": "check-in", "text": {"en": "I have an appointment at ten o'clock.", "de": "Ich habe um zehn Uhr einen Termin.", "es": "Tengo una cita a las diez."}, "gloss": {"ase": ["ME", "HAVE", "APPOINTMENT", "TIME", "TEN"], "gsg": ["ICH", "TERMIN", "UHR", "ZEHN", "HABEN"], "ssp": ["YO", "CITA", "HORA", "DIEZ", "TENER"]}},
+  {"id": "checkin-name", "topic": "check-in", "text": {"en": "What is your name?", "de": "Wie heißen Sie?", "es": "¿Cómo se llama?"}, "gloss": {"ase": ["YOU", "NAME", "WHAT"], "gsg": ["DU", "NAME", "WAS"], "ssp": ["TÚ", "NOMBRE", "QUÉ"]}},
+  {"id": "checkin-birthdate", "topic": "check-in", "text": {"en": "What is your date of birth?", "de": "Wie ist Ihr Geburtsdatum?", "es": "¿Cuál es su fecha de nacimiento?"}, "gloss": {"ase": ["YOU", "BIRTHDAY", "WHAT"], "gsg": ["DU", "GEBURTSTAG", "WANN"], "ssp": ["TÚ", "NACIMIENTO", "FECHA", "CUÁL"]}},
+  {"id": "checkin-insurance", "topic": "check-in", "text": {"en": "Please show me your insurance card.", "de": "Bitte zeigen Sie mir Ihre Versichertenkarte.", "es": "Por favor, muéstreme su tarjeta sanitaria."}, "gloss": {"ase": ["INSURANCE", "CARD", "SHOW-ME", "PLEASE"], "gsg": ["VERSICHERTENKARTE", "ZEIGEN", "BITTE"], "ssp": ["TARJETA", "SANITARIA", "ENSEÑAR", "POR-FAVOR"]}},
+  {"id": "checkin-form", "topic": "check-in", "text": {"en": "Please fill in this form.", "de": "Bitte füllen Sie dieses Formular aus.", "es": "Por favor, rellene este formulario."}, "gloss": {"ase": ["FORM", "FILL-IN", "PLEASE"], "gsg": ["FORMULAR", "AUSFÜLLEN", "BITTE"], "ssp": ["FORMULARIO", "RELLENAR", "POR-FAVOR"]}},
+  {"id": "checkin-wait", "topic": "check-in", "text": {"en": "Please take a seat in the waiting room.", "de": "Bitte nehmen Sie im Wartezimmer Platz.", "es": "Por favor, siéntese en la sala de espera."}, "gloss": {"ase": ["WAIT", "ROOM", "SIT", "PLEASE"], "gsg": ["WARTEZIMMER", "SITZEN", "BITTE"], "ssp": ["SALA", "ESPERAR", "SENTAR", "POR-FAVOR"]}},
+  {"id": "checkin-wait-time", "topic": "check-in", "text": {"en": "The doctor will see you in about fifteen minutes.", "de": "Die Ärztin oder der Arzt ist in etwa fünfzehn Minuten für Sie da.", "es": "El médico le atenderá en unos quince minutos."}, "gloss": {"ase": ["DOCTOR", "SEE", "YOU", "FIFTEEN", "MINUTE", "ABOUT"], "gsg": ["ARZT", "FÜNFZEHN", "MINUTEN", "UNGEFÄHR", "KOMMEN"], "ssp": ["MÉDICO", "QUINCE", "MINUTO", "MÁS-O-MENOS", "ATENDER"]}},
+  {"id": "checkin-fetch", "topic": "check-in", "text": {"en": "We will come and get you from the waiting room.", "de": "Wir holen Sie im Wartezimmer ab.", "es": "Le vendremos a buscar a la sala de espera."}, "gloss": {"ase": ["WEUS", "COME", "GET", "YOU", "WAIT", "ROOM"], "gsg": ["WIR", "DICH", "WARTEZIMMER", "ABHOLEN"], "ssp": ["NOSOTROS", "SALA", "ESPERA", "TÚ", "BUSCAR"]}},
+  {"id": "checkin-first-visit", "topic": "check-in", "text": {"en": "Is this your first visit here?", "de": "Sind Sie zum ersten Mal hier?", "es": "¿Es su primera visita aquí?"}, "gloss": {"ase": ["YOU", "FIRST", "TIME", "HERE"], "gsg": ["DU", "ERSTES-MAL", "HIER"], "ssp": ["TÚ", "PRIMERA-VEZ", "AQUÍ"]}},
+  {"id": "checkin-late", "topic": "check-in", "text": {"en": "Sorry, I am late.", "de": "Entschuldigung, ich bin zu spät.", "es": "Perdón, llego tarde."}, "gloss": {"ase": ["SORRY", "ME", "LATE"], "gsg": ["ENTSCHULDIGUNG", "ICH", "SPÄT"], "ssp": ["PERDÓN", "YO", "TARDE"]}},
+  {"id": "checkin-referral", "topic": "check-in", "text": {"en": "I have a referral from my family doctor.", "de": "Ich habe eine Überweisung von meiner Hausarztpraxis.", "es": "Tengo un volante de mi médico de cabecera."}, "gloss": {"ase": ["ME", "HAVE", "REFERRAL", "MINEMY", "DOCTOR"], "gsg": ["ICH", "ÜBERWEISUNG", "HAUSARZT", "HABEN"], "ssp": ["YO", "VOLANTE", "MÉDICO", "CABECERA", "TENER"]}},
+  {"id": "checkin-toilet", "topic": "check-in", "text": {"en": "Where is the toilet?", "de": "Wo ist die Toilette?", "es": "¿Dónde está el baño?"}, "gloss": {"ase": ["POTTY", "WHERE"], "gsg": ["TOILETTE", "WO"], "ssp": ["BAÑO", "DÓNDE"]}},
+  {"id": "sym-stomach", "topic": "symptoms", "text": {"en": "My stomach hurts.", "de": "Ich habe Bauchschmerzen.", "es": "Me duele el estómago."}, "gloss": {"ase": ["MINEMY", "STOMACH", "OWIE"], "gsg": ["ICH", "BAUCH", "SCHMERZ"], "ssp": ["YO", "ESTÓMAGO", "DOLOR"]}},
+  {"id": "sym-chest", "topic": "symptoms", "text": {"en": "I have chest pain.", "de": "Ich habe Schmerzen in der Brust.", "es": "Tengo dolor en el pecho."}, "gloss": {"ase": ["MINEMY", "CHEST", "OWIE"], "gsg": ["ICH", "BRUST", "SCHMERZ"], "ssp": ["YO", "PECHO", "DOLOR"]}},
+  {"id": "sym-dizzy", "topic": "symptoms", "text": {"en": "I feel dizzy.", "de": "Mir ist schwindelig.", "es": "Estoy mareado."}, "gloss": {"ase": ["ME", "DIZZY"], "gsg": ["ICH", "SCHWINDELIG"], "ssp": ["YO", "MAREO"]}},
+  {"id": "sym-nausea", "topic": "symptoms", "text": {"en": "I feel sick to my stomach.", "de": "Mir ist übel.", "es": "Tengo náuseas."}, "gloss": {"ase": ["ME", "SICK", "STOMACH"], "gsg": ["ICH", "ÜBEL"], "ssp": ["YO", "NÁUSEAS"]}},
+  {"id": "sym-vomit", "topic": "symptoms", "text": {"en": "I vomited twice.", "de": "Ich habe zweimal erbrochen.", "es": "He vomitado dos veces."}, "gloss": {"ase": ["ME", "VOMIT", "TWICE"], "gsg": ["ICH", "ERBRECHEN", "ZWEIMAL"], "ssp": ["YO", "VOMITAR", "DOS-VECES"]}},
+  {"id": "sym-cough", "topic": "symptoms", "text": {"en": "I have a cough.", "de": "Ich habe Husten.", "es": "Tengo tos."}, "gloss": {"ase": ["ME", "HAVE", "COUGH"], "gsg": ["ICH", "HUSTEN"], "ssp": ["YO", "TOS"]}},
+  {"id": "sym-breath", "topic": "symptoms", "text": {"en": "I can't breathe well.", "de": "Ich bekomme schlecht Luft.", "es": "Me cuesta respirar."}, "gloss": {"ase": ["ME", "BREATHE", "HARD"], "gsg": ["ICH", "ATMEN", "SCHWER"], "ssp": ["YO", "RESPIRAR", "DIFÍCIL"]}},
+  {"id": "sym-tired", "topic": "symptoms", "text": {"en": "I am tired all the time.", "de": "Ich bin ständig müde.", "es": "Estoy cansado todo el tiempo."}, "gloss": {"ase": ["ME", "SLEEPY", "ALL", "TIME"], "gsg": ["ICH", "IMMER", "MÜDE"], "ssp": ["YO", "SIEMPRE", "CANSADO"]}},
+  {"id": "sym-sleep", "topic": "symptoms", "text": {"en": "I can't sleep at night.", "de": "Ich kann nachts nicht schlafen.", "es": "No puedo dormir por la noche."}, "gloss": {"ase": ["NIGHT", "ME", "SLEEP", "CAN'T"], "gsg": ["NACHT", "ICH", "SCHLAFEN", "KANN-NICHT"], "ssp": ["NOCHE", "YO", "DORMIR", "NO-PODER"]}},
+  {"id": "sym-throat", "topic": "symptoms", "text": {"en": "I have a sore throat.", "de": "Ich habe Halsschmerzen.", "es": "Me duele la garganta."}, "gloss": {"ase": ["MINEMY", "THROAT", "OWIE"], "gsg": ["ICH", "HALS", "SCHMERZ"], "ssp": ["YO", "GARGANTA", "DOLOR"]}},
+  {"id": "sym-ear", "topic": "symptoms", "text": {"en": "My ear hurts.", "de": "Mein Ohr tut weh.", "es": "Me duele el oído."}, "gloss": {"ase": ["MINEMY", "EAR", "OWIE"], "gsg": ["MEIN", "OHR", "SCHMERZ"], "ssp": ["MI", "OÍDO", "DOLOR"]}},
+  {"id": "sym-tooth", "topic": "symptoms", "text": {"en": "I have a toothache.", "de": "Ich habe Zahnschmerzen.", "es": "Me duele una muela."}, "gloss": {"ase": ["MINEMY", "TOOTH", "OWIE"], "gsg": ["ICH", "ZAHN", "SCHMERZ"], "ssp": ["YO", "MUELA", "DOLOR"]}},
+  {"id": "sym-eye", "topic": "symptoms", "text": {"en": "My eye is red and itchy.", "de": "Mein Auge ist rot und juckt.", "es": "Tengo el ojo rojo y me pica."}, "gloss": {"ase": ["MINEMY", "EYE", "RED", "ITCH"], "gsg": ["MEIN", "AUGE", "ROT", "JUCKEN"], "ssp": ["MI", "OJO", "ROJO", "PICAR"]}},
+  {"id": "sym-back", "topic": "symptoms", "text": {"en": "My back hurts.", "de": "Ich habe Rückenschmerzen.", "es": "Me duele la espalda."}, "gloss": {"ase": ["MINEMY", "BACK", "OWIE"], "gsg": ["ICH", "RÜCKEN", "SCHMERZ"], "ssp": ["YO", "ESPALDA", "DOLOR"]}},
+  {"id": "sym-arm", "topic": "symptoms", "text": {"en": "I can't move my arm.", "de": "Ich kann meinen Arm nicht bewegen.", "es": "No puedo mover el brazo."}, "gloss": {"ase": ["MINEMY", "ARM", "MOVE", "CAN'T"], "gsg": ["MEIN", "ARM", "BEWEGEN", "KANN-NICHT"], "ssp": ["MI", "BRAZO", "MOVER", "NO-PODER"]}},
+  {"id": "sym-fell", "topic": "symptoms", "text": {"en": "I fell and hurt my foot.", "de": "Ich bin gestürzt und habe mir den Fuß verletzt.", "es": "Me caí y me hice daño en el pie."}, "gloss": {"ase": ["ME", "FALL", "FEET", "OWIE"], "gsg": ["ICH", "STÜRZEN", "FUSS", "VERLETZEN"], "ssp": ["YO", "CAER", "PIE", "DAÑO"]}},
+  {"id": "sym-cut", "topic": "symptoms", "text": {"en": "I cut my finger.", "de": "Ich habe mich in den Finger geschnitten.", "es": "Me corté el dedo."}, "gloss": {"ase": ["ME", "CUT", "FINGER"], "gsg": ["ICH", "FINGER", "SCHNEIDEN"], "ssp": ["YO", "DEDO", "CORTAR"]}},
+  {"id": "sym-rash", "topic": "symptoms", "text": {"en": "I have a rash on my skin.", "de": "Ich habe einen Ausschlag auf der Haut.", "es": "Tengo una erupción en la piel."}, "gloss": {"ase": ["ME", "SKIN", "RASH"], "gsg": ["ICH", "HAUT", "AUSSCHLAG"], "ssp": ["YO", "PIEL", "ERUPCIÓN"]}},
+  {"id": "sym-diarrhea", "topic": "symptoms", "text": {"en": "I have diarrhea.", "de": "Ich habe Durchfall.", "es": "Tengo diarrea."}, "gloss": {"ase": ["ME", "DIARRHEA"], "gsg": ["ICH", "DURCHFALL"], "ssp": ["YO", "DIARREA"]}},
+  {"id": "sym-cold", "topic": "symptoms", "text": {"en": "I have a cold and a runny nose.", "de": "Ich bin erkältet und habe Schnupfen.", "es": "Estoy resfriado y tengo mocos."}, "gloss": {"ase": ["ME", "COLD", "NOSE", "RUNNY"], "gsg": ["ICH", "ERKÄLTET", "SCHNUPFEN"], "ssp": ["YO", "RESFRIADO", "MOCOS"]}},
+  {"id": "sym-night", "topic": "symptoms", "text": {"en": "It is worse at night.", "de": "Nachts ist es schlimmer.", "es": "Por la noche es peor."}, "gloss": {"ase": ["NIGHT", "WORSE"], "gsg": ["NACHT", "SCHLIMMER"], "ssp": ["NOCHE", "PEOR"]}},
+  {"id": "sym-better", "topic": "symptoms", "text": {"en": "It is a little better now.", "de": "Jetzt ist es etwas besser.", "es": "Ahora está un poco mejor."}, "gloss": {"ase": ["NOW", "BETTER", "LITTLE"], "gsg": ["JETZT", "BISSCHEN", "BESSER"], "ssp": ["AHORA", "POCO", "MEJOR"]}},
+  {"id": "sym-scale", "topic": "symptoms", "text": {"en": "On a scale from one to ten, how strong is the pain?", "de": "Wie stark ist der Schmerz auf einer Skala von eins bis zehn?", "es": "Del uno al diez, ¿cuánto le duele?"}, "gloss": {"ase": ["OWIE", "STRONG", "ONE", "TO", "TEN", "HOW-MUCH"], "gsg": ["SCHMERZ", "STARK", "EINS", "BIS", "ZEHN", "WIE-VIEL"], "ssp": ["DOLOR", "FUERTE", "UNO", "HASTA", "DIEZ", "CUÁNTO"]}},
+  {"id": "sym-pain-type", "topic": "symptoms", "text": {"en": "Is the pain sharp or dull?", "de": "Ist der Schmerz stechend oder dumpf?", "es": "¿El dolor es punzante o sordo?"}, "gloss": {"ase": ["OWIE", "SHARP", "DULL", "WHICH"], "gsg": ["SCHMERZ", "STECHEN", "DUMPF", "WELCHE"], "ssp": ["DOLOR", "PUNZANTE", "SORDO", "CUÁL"]}},
+  {"id": "sym-constant", "topic": "symptoms", "text": {"en": "Is the pain constant or does it come and go?", "de": "Haben Sie die Schmerzen ständig, oder kommen und gehen sie?", "es": "¿El dolor es constante o va y viene?"}, "gloss": {"ase": ["OWIE", "ALL-THE-TIME", "OR", "COME", "GO"], "gsg": ["SCHMERZ", "IMMER", "ODER", "KOMMEN", "GEHEN"], "ssp": ["DOLOR", "SIEMPRE", "O", "VENIR", "IR"]}},
+  {"id": "sym-show-where", "topic": "symptoms", "text": {"en": "Please show me where it hurts.", "de": "Zeigen Sie mir bitte, wo es weh tut.", "es": "Muéstreme dónde le duele, por favor."}, "gloss": {"ase": ["OWIE", "WHERE", "SHOW-ME", "PLEASE"], "gsg": ["SCHMERZ", "WO", "ZEIGEN", "BITTE"], "ssp": ["DOLOR", "DÓNDE", "ENSEÑAR", "POR-FAVOR"]}},
+  {"id": "sym-pregnant", "topic": "symptoms", "text": {"en": "Could you be pregnant?", "de": "Könnten Sie schwanger sein?", "es": "¿Podría estar embarazada?"}, "gloss": {"ase": ["YOU", "PREGNANT", "MAYBE"], "gsg": ["DU", "SCHWANGER", "VIELLEICHT"], "ssp": ["TÚ", "EMBARAZADA", "QUIZÁS"]}},
+  {"id": "sym-weight", "topic": "symptoms", "text": {"en": "Have you lost weight?", "de": "Haben Sie abgenommen?", "es": "¿Ha perdido peso?"}, "gloss": {"ase": ["YOU", "WEIGHT", "LOSE"], "gsg": ["DU", "GEWICHT", "ABNEHMEN"], "ssp": ["TÚ", "PESO", "PERDER"]}},
+  {"id": "sym-appetite", "topic": "symptoms", "text": {"en": "I am not hungry.", "de": "Ich habe keinen Appetit.", "es": "No tengo apetito."}, "gloss": {"ase": ["ME", "HUNGRY", "NOT"], "gsg": ["ICH", "APPETIT", "KEIN"], "ssp": ["YO", "APETITO", "NADA"]}},
+  {"id": "sym-thirsty", "topic": "symptoms", "text": {"en": "I am always thirsty.", "de": "Ich habe immer Durst.", "es": "Siempre tengo sed."}, "gloss": {"ase": ["ME", "THIRSTY", "ALL", "TIME"], "gsg": ["ICH", "IMMER", "DURST"], "ssp": ["YO", "SIEMPRE", "SED"]}},
+  {"id": "sym-sick", "topic": "symptoms", "text": {"en": "I feel sick.", "de": "Ich fühle mich krank.", "es": "Me siento enfermo."}, "gloss": {"ase": ["ME", "SICK"], "gsg": ["ICH", "KRANK"], "ssp": ["YO", "ENFERMO"]}},
+  {"id": "sym-chills", "topic": "symptoms", "text": {"en": "I feel hot and cold.", "de": "Mir ist abwechselnd heiß und kalt.", "es": "Tengo escalofríos."}, "gloss": {"ase": ["ME", "HOT", "COLD"], "gsg": ["ICH", "HEISS", "KALT"], "ssp": ["YO", "CALOR", "FRÍO"]}},
+  {"id": "hist-no-allergy", "topic": "history", "text": {"en": "I have no allergies.", "de": "Ich habe keine Allergien.", "es": "No tengo alergias."}, "gloss": {"ase": ["ME", "ALLERGIC", "NONE"], "gsg": ["ICH", "ALLERGIE", "KEINE"], "ssp": ["YO", "ALERGIA", "NINGUNA"]}},
+  {"id": "hist-penicillin", "topic": "history", "text": {"en": "I am allergic to penicillin.", "de": "Ich bin allergisch gegen Penicillin.", "es": "Soy alérgico a la penicilina."}, "gloss": {"ase": ["ME", "ALLERGIC", "FS:PENICILLIN"], "gsg": ["ICH", "ALLERGIE", "FS:PENICILLIN"], "ssp": ["YO", "ALERGIA", "FS:PENICILINA"]}},
+  {"id": "hist-meds-now", "topic": "history", "text": {"en": "Do you take any medicine regularly?", "de": "Nehmen Sie regelmäßig Medikamente?", "es": "¿Toma algún medicamento habitualmente?"}, "gloss": {"ase": ["YOU", "MEDICINE", "TAKE", "REGULAR"], "gsg": ["DU", "MEDIKAMENT", "REGELMÄSSIG", "NEHMEN"], "ssp": ["TÚ", "MEDICAMENTO", "HABITUAL", "TOMAR"]}},
+  {"id": "hist-chronic", "topic": "history", "text": {"en": "Do you have any chronic illness?", "de": "Haben Sie eine chronische Erkrankung?", "es": "¿Tiene alguna enfermedad crónica?"}, "gloss": {"ase": ["YOU", "SICK", "LONG-TIME", "HAVE"], "gsg": ["DU", "KRANKHEIT", "CHRONISCH", "HABEN"], "ssp": ["TÚ", "ENFERMEDAD", "CRÓNICA", "TENER"]}},
+  {"id": "hist-diabetes", "topic": "history", "text": {"en": "I have diabetes.", "de": "Ich habe Diabetes.", "es": "Tengo diabetes."}, "gloss": {"ase": ["ME", "HAVE", "DIABETES"], "gsg": ["ICH", "DIABETES"], "ssp": ["YO", "DIABETES"]}},
+  {"id": "hist-blood-pressure", "topic": "history", "text": {"en": "I have high blood pressure.", "de": "Ich habe hohen Blutdruck.", "es": "Tengo la tensión alta."}, "gloss": {"ase": ["ME", "BLOOD", "PRESSURE", "HIGH"], "gsg": ["ICH", "BLUTDRUCK", "HOCH"], "ssp": ["YO", "TENSIÓN", "ALTA"]}},
+  {"id": "hist-asthma", "topic": "history", "text": {"en": "I have asthma.", "de": "Ich habe Asthma.", "es": "Tengo asma."}, "gloss": {"ase": ["ME", "HAVE", "ASTHMA"], "gsg": ["ICH", "ASTHMA"], "ssp": ["YO", "ASMA"]}},
+  {"id": "hist-surgery", "topic": "history", "text": {"en": "Have you had any operations?", "de": "Wurden Sie schon einmal operiert?", "es": "¿Le han operado alguna vez?"}, "gloss": {"ase": ["YOU", "SURGERY", "BEFORE"], "gsg": ["DU", "OPERATION", "FRÜHER"], "ssp": ["TÚ", "OPERACIÓN", "ANTES"]}},
+  {"id": "hist-smoke", "topic": "history", "text": {"en": "Do you smoke?", "de": "Rauchen Sie?", "es": "¿Fuma?"}, "gloss": {"ase": ["YOU", "SMOKE"], "gsg": ["DU", "RAUCHEN"], "ssp": ["TÚ", "FUMAR"]}},
+  {"id": "hist-alcohol", "topic": "history", "text": {"en": "How much alcohol do you drink?", "de": "Wie viel Alkohol trinken Sie?", "es": "¿Cuánto alcohol bebe?"}, "gloss": {"ase": ["YOU", "DRINK", "ALCOHOL", "HOW-MUCH"], "gsg": ["DU", "ALKOHOL", "TRINKEN", "WIE-VIEL"], "ssp": ["TÚ", "ALCOHOL", "BEBER", "CUÁNTO"]}},
+  {"id": "hist-family", "topic": "history", "text": {"en": "Does anyone in your family have this illness?", "de": "Hat jemand in Ihrer Familie diese Krankheit?", "es": "¿Alguien en su familia tiene esta enfermedad?"}, "gloss": {"ase": ["YOU", "FAMILY", "SAME", "SICK", "WHO"], "gsg": ["DEINE", "FAMILIE", "GLEICH", "KRANKHEIT", "JEMAND"], "ssp": ["TU", "FAMILIA", "ALGUIEN", "MISMA", "ENFERMEDAD"]}},
+  {"id": "hist-vaccine", "topic": "history", "text": {"en": "Are your vaccinations up to date?", "de": "Ist Ihr Impfschutz aktuell?", "es": "¿Tiene las vacunas al día?"}, "gloss": {"ase": ["YOU", "VACCINE", "UP-TO-DATE"], "gsg": ["DU", "IMPFUNG", "AKTUELL"], "ssp": ["TÚ", "VACUNAS", "AL-DÍA"]}},
+  {"id": "med-after-meals", "topic": "medication", "text": {"en": "Take it after meals.", "de": "Nehmen Sie es nach dem Essen.", "es": "Tómelo después de las comidas."}, "gloss": {"ase": ["FOOD", "FINISH", "AFTER", "TAKE"], "gsg": ["ESSEN", "NACH", "NEHMEN"], "ssp": ["COMER", "DESPUÉS", "TOMAR"]}},
+  {"id": "med-empty-stomach", "topic": "medication", "text": {"en": "Take it on an empty stomach.", "de": "Nehmen Sie es auf nüchternen Magen.", "es": "Tómelo en ayunas."}, "gloss": {"ase": ["STOMACH", "EMPTY", "TAKE"], "gsg": ["MAGEN", "LEER", "NEHMEN"], "ssp": ["AYUNAS", "TOMAR"]}},
+  {"id": "med-morning-evening", "topic": "medication", "text": {"en": "One tablet in the morning and one in the evening.", "de": "Eine Tablette morgens und eine abends.", "es": "Una pastilla por la mañana y otra por la noche."}, "gloss": {"ase": ["MORNING", "PILL", "ONE", "NIGHT", "PILL", "ONE"], "gsg": ["MORGENS", "TABLETTE", "EINS", "ABENDS", "TABLETTE", "EINS"], "ssp": ["MAÑANA", "PASTILLA", "UNA", "NOCHE", "PASTILLA", "UNA"]}},
+  {"id": "med-finish-pack", "topic": "medication", "text": {"en": "Take all the tablets, even if you feel better.", "de": "Nehmen Sie alle Tabletten, auch wenn es Ihnen besser geht.", "es": "Tómese todas las pastillas, aunque se encuentre mejor."}, "gloss": {"ase": ["PILL", "ALL", "TAKE", "FINISH", "BETTER", "STILL", "TAKE"], "gsg": ["TABLETTE", "ALLE", "NEHMEN", "AUCH", "BESSER"], "ssp": ["PASTILLA", "TODAS", "TOMAR", "AUNQUE", "MEJOR"]}},
+  {"id": "med-prescription", "topic": "medication", "text": {"en": "Here is your prescription.", "de": "Hier ist Ihr Rezept.", "es": "Aquí tiene su receta."}, "gloss": {"ase": ["HERE", "PRESCRIPTION", "YOU"], "gsg": ["HIER", "REZEPT", "DEIN"], "ssp": ["AQUÍ", "RECETA", "TUYA"]}},
+  {"id": "med-pharmacy", "topic": "medication", "text": {"en": "You can get it at the pharmacy.", "de": "Sie bekommen es in der Apotheke.", "es": "Lo puede recoger en la farmacia."}, "gloss": {"ase": ["PHARMACY", "GO", "GET"], "gsg": ["APOTHEKE", "HOLEN"], "ssp": ["FARMACIA", "RECOGER"]}},
+  {"id": "med-tired", "topic": "medication", "text": {"en": "It can make you tired.", "de": "Es kann müde machen.", "es": "Puede darle sueño."}, "gloss": {"ase": ["MEDICINE", "MAKE", "SLEEPY", "CAN"], "gsg": ["MEDIKAMENT", "MÜDE", "MACHEN", "KANN"], "ssp": ["MEDICAMENTO", "SUEÑO", "DAR", "PUEDE"]}},
+  {"id": "med-no-alcohol", "topic": "medication", "text": {"en": "Do not drink alcohol with this medicine.", "de": "Trinken Sie keinen Alkohol zu diesem Medikament.", "es": "No beba alcohol con este medicamento."}, "gloss": {"ase": ["MEDICINE", "WITH", "ALCOHOL", "DRINK", "NOT"], "gsg": ["MEDIKAMENT", "ALKOHOL", "TRINKEN", "NICHT"], "ssp": ["MEDICAMENTO", "ALCOHOL", "BEBER", "NO"]}},
+  {"id": "med-no-drive", "topic": "medication", "text": {"en": "Do not drive after taking it.", "de": "Fahren Sie nach der Einnahme nicht Auto.", "es": "No conduzca después de tomarlo."}, "gloss": {"ase": ["TAKE", "FINISH", "CAR", "DRIVE", "NOT"], "gsg": ["NEHMEN", "DANACH", "AUTO", "FAHREN", "NICHT"], "ssp": ["TOMAR", "DESPUÉS", "CONDUCIR", "NO"]}},
+  {"id": "med-painkiller", "topic": "medication", "text": {"en": "You can take a painkiller if needed.", "de": "Bei Bedarf können Sie ein Schmerzmittel nehmen.", "es": "Si lo necesita, puede tomar un analgésico."}, "gloss": {"ase": ["OWIE", "PILL", "NEED", "CAN", "TAKE"], "gsg": ["SCHMERZMITTEL", "BEDARF", "NEHMEN", "KANN"], "ssp": ["ANALGÉSICO", "NECESITAR", "TOMAR", "PUEDE"]}},
+  {"id": "med-max-dose", "topic": "medication", "text": {"en": "Do not take more than three tablets a day.", "de": "Nehmen Sie nicht mehr als drei Tabletten am Tag.", "es": "No tome más de tres pastillas al día."}, "gloss": {"ase": ["DAY", "PILL", "THREE", "MORE", "NOT"], "gsg": ["TAG", "TABLETTE", "DREI", "MEHR", "NICHT"], "ssp": ["DÍA", "PASTILLA", "TRES", "MÁS", "NO"]}},
+  {"id": "med-cream", "topic": "medication", "text": {"en": "Put the cream on twice a day.", "de": "Tragen Sie die Creme zweimal täglich auf.", "es": "Aplíquese la crema dos veces al día."}, "gloss": {"ase": ["CREAM", "PUT-ON", "TWICE", "EVERY-DAY"], "gsg": ["CREME", "AUFTRAGEN", "ZWEIMAL", "TÄGLICH"], "ssp": ["CREMA", "PONER", "DOS-VECES", "CADA-DÍA"]}},
+  {"id": "med-drops", "topic": "medication", "text": {"en": "Put two drops in each eye.", "de": "Geben Sie zwei Tropfen in jedes Auge.", "es": "Ponga dos gotas en cada ojo."}, "gloss": {"ase": ["EYE", "EACH", "DROP", "TWO"], "gsg": ["AUGE", "JEDES", "TROPFEN", "ZWEI"], "ssp": ["OJO", "CADA", "GOTA", "DOS"]}},
+  {"id": "med-forgot", "topic": "medication", "text": {"en": "What should I do if I forget a dose?", "de": "Was mache ich, wenn ich eine Einnahme vergesse?", "es": "¿Qué hago si me olvido de una dosis?"}, "gloss": {"ase": ["IF", "ME", "FORGET", "TAKE", "DO-WHAT"], "gsg": ["WENN", "ICH", "VERGESSEN", "NEHMEN", "WAS-TUN"], "ssp": ["SI", "YO", "OLVIDAR", "TOMAR", "QUÉ-HACER"]}},
+  {"id": "med-already", "topic": "medication", "text": {"en": "I already take this medicine.", "de": "Dieses Medikament nehme ich schon.", "es": "Ya tomo este medicamento."}, "gloss": {"ase": ["THAT", "MEDICINE", "ME", "TAKE", "ALREADY"], "gsg": ["MEDIKAMENT", "DIES", "ICH", "SCHON", "NEHMEN"], "ssp": ["MEDICAMENTO", "ESTE", "YO", "YA", "TOMAR"]}},
+  {"id": "exam-undress", "topic": "exam", "text": {"en": "Please undress to the waist.", "de": "Bitte machen Sie den Oberkörper frei.", "es": "Por favor, desvístase de cintura para arriba."}, "gloss": {"ase": ["SHIRT", "TAKE-OFF", "PLEASE"], "gsg": ["OBERKÖRPER", "FREI", "BITTE"], "ssp": ["ROPA", "ARRIBA", "QUITAR", "POR-FAVOR"]}},
+  {"id": "exam-lie", "topic": "exam", "text": {"en": "Please lie down on the bed.", "de": "Bitte legen Sie sich auf die Liege.", "es": "Túmbese en la camilla, por favor."}, "gloss": {"ase": ["BED", "LIE-DOWN", "PLEASE"], "gsg": ["LIEGE", "HINLEGEN", "BITTE"], "ssp": ["CAMILLA", "TUMBAR", "POR-FAVOR"]}},
+  {"id": "exam-sit", "topic": "exam", "text": {"en": "Please sit up.", "de": "Bitte setzen Sie sich auf.", "es": "Siéntese, por favor."}, "gloss": {"ase": ["SIT", "UP", "PLEASE"], "gsg": ["AUFSETZEN", "BITTE"], "ssp": ["SENTAR", "POR-FAVOR"]}},
+  {"id": "exam-breathe-in", "topic": "exam", "text": {"en": "Breathe in deeply and hold your breath.", "de": "Tief einatmen und die Luft anhalten.", "es": "Respire hondo y aguante la respiración."}, "gloss": {"ase": ["BREATHE-IN", "DEEP", "HOLD"], "gsg": ["TIEF", "EINATMEN", "ANHALTEN"], "ssp": ["RESPIRAR", "HONDO", "AGUANTAR"]}},
+  {"id": "exam-breathe-out", "topic": "exam", "text": {"en": "Now breathe out.", "de": "Jetzt ausatmen.", "es": "Ahora suelte el aire."}, "gloss": {"ase": ["NOW", "BREATHE-OUT"], "gsg": ["JETZT", "AUSATMEN"], "ssp": ["AHORA", "SOLTAR-AIRE"]}},
+  {"id": "exam-mouth", "topic": "exam", "text": {"en": "Please open your mouth.", "de": "Bitte öffnen Sie den Mund.", "es": "Abra la boca, por favor."}, "gloss": {"ase": ["MOUTH", "OPEN", "PLEASE"], "gsg": ["MUND", "ÖFFNEN", "BITTE"], "ssp": ["BOCA", "ABRIR", "POR-FAVOR"]}},
+  {"id": "exam-tongue", "topic": "exam", "text": {"en": "Stick out your tongue.", "de": "Strecken Sie die Zunge heraus.", "es": "Saque la lengua."}, "gloss": {"ase": ["TONGUE", "STICK-OUT"], "gsg": ["ZUNGE", "RAUSSTRECKEN"], "ssp": ["LENGUA", "SACAR"]}},
+  {"id": "exam-light", "topic": "exam", "text": {"en": "Look at the light.", "de": "Schauen Sie auf das Licht.", "es": "Mire la luz."}, "gloss": {"ase": ["LOOK", "LIGHT"], "gsg": ["LICHT", "SCHAUEN"], "ssp": ["LUZ", "MIRAR"]}},
+  {"id": "exam-touch", "topic": "exam", "text": {"en": "I will touch your stomach now. Tell me if it hurts.", "de": "Ich taste jetzt Ihren Bauch ab. Sagen Sie mir, wenn es weh tut.", "es": "Ahora le voy a tocar la barriga. Avíseme si le duele."}, "gloss": {"ase": ["NOW", "ME", "TOUCH", "STOMACH", "OWIE", "TELL-ME"], "gsg": ["JETZT", "ICH", "BAUCH", "ABTASTEN", "SCHMERZ", "SAGEN"], "ssp": ["AHORA", "YO", "BARRIGA", "TOCAR", "DOLOR", "AVISAR"]}},
+  {"id": "exam-blood-pressure", "topic": "exam", "text": {"en": "I will measure your blood pressure.", "de": "Ich messe jetzt Ihren Blutdruck.", "es": "Le voy a tomar la tensión."}, "gloss": {"ase": ["ME", "MEASURE", "BLOOD", "PRESSURE"], "gsg": ["ICH", "BLUTDRUCK", "MESSEN"], "ssp": ["YO", "TENSIÓN", "TOMAR"]}},
+  {"id": "exam-temperature", "topic": "exam", "text": {"en": "I will take your temperature.", "de": "Ich messe Ihre Temperatur.", "es": "Le voy a tomar la temperatura."}, "gloss": {"ase": ["ME", "TAKE", "TEMPERATURE"], "gsg": ["ICH", "TEMPERATUR", "MESSEN"], "ssp": ["YO", "TEMPERATURA", "TOMAR"]}},
+  {"id": "exam-scale", "topic": "exam", "text": {"en": "Please step on the scale.", "de": "Bitte stellen Sie sich auf die Waage.", "es": "Súbase a la báscula, por favor."}, "gloss": {"ase": ["SCALE", "STAND-ON", "PLEASE"], "gsg": ["WAAGE", "DRAUFSTELLEN", "BITTE"], "ssp": ["BÁSCULA", "SUBIR", "POR-FAVOR"]}},
+  {"id": "exam-relax", "topic": "exam", "text": {"en": "Please relax.", "de": "Bitte entspannen Sie sich.", "es": "Relájese, por favor."}, "gloss": {"ase": ["RELAX", "PLEASE"], "gsg": ["ENTSPANNEN", "BITTE"], "ssp": ["RELAJAR", "POR-FAVOR"]}},
+  {"id": "exam-stop-signal", "topic": "exam", "text": {"en": "If you need me to stop, raise your hand.", "de": "Wenn ich aufhören soll, heben Sie die Hand.", "es": "Si quiere que pare, levante la mano."}, "gloss": {"ase": ["IF", "STOP", "WANT", "HAND", "RAISE"], "gsg": ["WENN", "AUFHÖREN", "HAND", "HEBEN"], "ssp": ["SI", "PARAR", "QUERER", "MANO", "LEVANTAR"]}},
+  {"id": "exam-done", "topic": "exam", "text": {"en": "We are finished. You can get dressed.", "de": "Wir sind fertig. Sie können sich wieder anziehen.", "es": "Hemos terminado. Puede vestirse."}, "gloss": {"ase": ["FINISH", "CLOTHES", "PUT-ON", "CAN"], "gsg": ["FERTIG", "ANZIEHEN", "KANN"], "ssp": ["TERMINAR", "VESTIR", "PUEDE"]}},
+  {"id": "test-blood", "topic": "tests", "text": {"en": "We need to take a blood sample.", "de": "Wir müssen Ihnen Blut abnehmen.", "es": "Tenemos que sacarle sangre."}, "gloss": {"ase": ["BLOOD", "TAKE", "HAVETO"], "gsg": ["BLUT", "ABNEHMEN", "MÜSSEN"], "ssp": ["SANGRE", "SACAR", "TENER-QUE"]}},
+  {"id": "test-fasting", "topic": "tests", "text": {"en": "Please do not eat anything before the blood test.", "de": "Bitte essen Sie vor der Blutabnahme nichts.", "es": "No coma nada antes del análisis de sangre, por favor."}, "gloss": {"ase": ["BLOOD", "TEST", "BEFORE", "FOOD", "NOT", "PLEASE"], "gsg": ["BLUTABNAHME", "VORHER", "ESSEN", "NICHT", "BITTE"], "ssp": ["ANÁLISIS", "SANGRE", "ANTES", "COMER", "NADA", "POR-FAVOR"]}},
+  {"id": "test-urine", "topic": "tests", "text": {"en": "We need a urine sample.", "de": "Wir brauchen eine Urinprobe.", "es": "Necesitamos una muestra de orina."}, "gloss": {"ase": ["URINE", "SAMPLE", "NEED"], "gsg": ["URINPROBE", "BRAUCHEN"], "ssp": ["ORINA", "MUESTRA", "NECESITAR"]}},
+  {"id": "test-xray", "topic": "tests", "text": {"en": "We will do an X-ray.", "de": "Wir machen eine Röntgenaufnahme.", "es": "Le vamos a hacer una radiografía."}, "gloss": {"ase": ["X-RAY", "WILL"], "gsg": ["RÖNTGEN", "MACHEN"], "ssp": ["RADIOGRAFÍA", "HACER"]}},
+  {"id": "test-ultrasound", "topic": "tests", "text": {"en": "We will do an ultrasound.", "de": "Wir machen einen Ultraschall.", "es": "Le vamos a hacer una ecografía."}, "gloss": {"ase": ["ULTRASOUND", "WILL"], "gsg": ["ULTRASCHALL", "MACHEN"], "ssp": ["ECOGRAFÍA", "HACER"]}},
+  {"id": "test-ecg", "topic": "tests", "text": {"en": "We will do an ECG to check your heart.", "de": "Wir schreiben ein EKG, um Ihr Herz zu untersuchen.", "es": "Le vamos a hacer un electrocardiograma para revisar el corazón."}, "gloss": {"ase": ["FS:ECG", "HEART", "CHECK"], "gsg": ["FS:EKG", "HERZ", "UNTERSUCHEN"], "ssp": ["FS:ECG", "CORAZÓN", "REVISAR"]}},
+  {"id": "test-prick", "topic": "tests", "text": {"en": "You will feel a small prick.", "de": "Es piekst kurz.", "es": "Va a notar un pinchazo pequeño."}, "gloss": {"ase": ["PINCH", "SMALL", "FEEL"], "gsg": ["PIEKSEN", "KURZ"], "ssp": ["PINCHAZO", "PEQUEÑO", "NOTAR"]}},
+  {"id": "test-results-when", "topic": "tests", "text": {"en": "When will the results be ready?", "de": "Wann sind die Ergebnisse da?", "es": "¿Cuándo estarán los resultados?"}, "gloss": {"ase": ["RESULT", "READY", "WHEN"], "gsg": ["ERGEBNIS", "FERTIG", "WANN"], "ssp": ["RESULTADOS", "LISTOS", "CUÁNDO"]}},
+  {"id": "test-results-days", "topic": "tests", "text": {"en": "The results will be ready in three days.", "de": "Die Ergebnisse kommen in drei Tagen.", "es": "Los resultados estarán en tres días."}, "gloss": {"ase": ["RESULT", "THREE", "DAY", "READY"], "gsg": ["ERGEBNIS", "DREI", "TAG", "FERTIG"], "ssp": ["RESULTADOS", "TRES", "DÍAS", "LISTOS"]}},
+  {"id": "test-results-normal", "topic": "tests", "text": {"en": "Your results are normal.", "de": "Ihre Ergebnisse sind unauffällig.", "es": "Sus resultados son normales."}, "gloss": {"ase": ["YOU", "RESULT", "FINE"], "gsg": ["DEIN", "ERGEBNIS", "NORMAL"], "ssp": ["TUS", "RESULTADOS", "NORMALES"]}},
+  {"id": "test-repeat", "topic": "tests", "text": {"en": "We need to repeat the test.", "de": "Wir müssen den Test wiederholen.", "es": "Tenemos que repetir la prueba."}, "gloss": {"ase": ["TEST", "AGAIN", "HAVETO"], "gsg": ["TEST", "WIEDERHOLEN", "MÜSSEN"], "ssp": ["PRUEBA", "REPETIR", "TENER-QUE"]}},
+  {"id": "tx-rest", "topic": "treatment", "text": {"en": "You should rest for a few days.", "de": "Sie sollten sich ein paar Tage ausruhen.", "es": "Debe descansar unos días."}, "gloss": {"ase": ["FEW", "DAY", "REST", "SHOULD"], "gsg": ["PAAR", "TAGE", "AUSRUHEN", "SOLLEN"], "ssp": ["UNOS", "DÍAS", "DESCANSAR", "DEBER"]}},
+  {"id": "tx-drink", "topic": "treatment", "text": {"en": "Drink plenty of water.", "de": "Trinken Sie viel Wasser.", "es": "Beba mucha agua."}, "gloss": {"ase": ["WATER", "DRINK", "MANY"], "gsg": ["VIEL", "WASSER", "TRINKEN"], "ssp": ["MUCHA", "AGUA", "BEBER"]}},
+  {"id": "tx-sick-note", "topic": "treatment", "text": {"en": "I will give you a sick note for work.", "de": "Ich schreibe Sie krank.", "es": "Le doy la baja para el trabajo."}, "gloss": {"ase": ["ME", "GIVE", "YOU", "SICK", "PAPER", "WORK"], "gsg": ["ICH", "KRANKSCHREIBUNG", "GEBEN"], "ssp": ["YO", "BAJA", "TRABAJO", "DAR"]}},
+  {"id": "tx-sick-leave", "topic": "treatment", "text": {"en": "You are on sick leave until Friday.", "de": "Sie sind bis Freitag krankgeschrieben.", "es": "Está de baja hasta el viernes."}, "gloss": {"ase": ["YOU", "SICK", "LEAVE", "UNTIL", "FRIDAY"], "gsg": ["DU", "KRANKGESCHRIEBEN", "BIS", "FREITAG"], "ssp": ["TÚ", "BAJA", "HASTA", "VIERNES"]}},
+  {"id": "tx-specialist", "topic": "treatment", "text": {"en": "I will refer you to a specialist.", "de": "Ich überweise Sie an eine Fachpraxis.", "es": "Le voy a derivar al especialista."}, "gloss": {"ase": ["ME", "SEND", "YOU", "SPECIALIST", "DOCTOR"], "gsg": ["ICH", "ÜBERWEISUNG", "FACHARZT"], "ssp": ["YO", "ENVIAR", "TÚ", "ESPECIALISTA"]}},
+  {"id": "tx-hospital", "topic": "treatment", "text": {"en": "You need to go to the hospital.", "de": "Sie müssen ins Krankenhaus.", "es": "Tiene que ir al hospital."}, "gloss": {"ase": ["YOU", "HOSPITAL", "GO", "HAVETO"], "gsg": ["DU", "KRANKENHAUS", "GEHEN", "MÜSSEN"], "ssp": ["TÚ", "HOSPITAL", "IR", "TENER-QUE"]}},
+  {"id": "tx-not-serious", "topic": "treatment", "text": {"en": "It is nothing serious.", "de": "Es ist nichts Ernstes.", "es": "No es nada grave."}, "gloss": {"ase": ["SERIOUS", "NOT"], "gsg": ["ERNST", "NICHT"], "ssp": ["GRAVE", "NADA"]}},
+  {"id": "tx-infection", "topic": "treatment", "text": {"en": "You have an infection.", "de": "Sie haben eine Infektion.", "es": "Tiene una infección."}, "gloss": {"ase": ["YOU", "HAVE", "INFECTION"], "gsg": ["DU", "INFEKTION"], "ssp": ["TÚ", "INFECCIÓN"]}},
+  {"id": "tx-antibiotic", "topic": "treatment", "text": {"en": "I will prescribe an antibiotic.", "de": "Ich verschreibe Ihnen ein Antibiotikum.", "es": "Le voy a recetar un antibiótico."}, "gloss": {"ase": ["ME", "PRESCRIBE", "ANTIBIOTIC"], "gsg": ["ICH", "ANTIBIOTIKUM", "VERSCHREIBEN"], "ssp": ["YO", "ANTIBIÓTICO", "RECETAR"]}},
+  {"id": "tx-ice", "topic": "treatment", "text": {"en": "Put ice on it and keep your foot up.", "de": "Kühlen Sie es und lagern Sie den Fuß hoch.", "es": "Póngase hielo y mantenga el pie en alto."}, "gloss": {"ase": ["ICE", "PUT-ON", "FEET", "UP"], "gsg": ["KÜHLEN", "FUSS", "HOCHLEGEN"], "ssp": ["HIELO", "PONER", "PIE", "ARRIBA"]}},
+  {"id": "tx-emergency", "topic": "treatment", "text": {"en": "If it gets much worse, contact the emergency services.", "de": "Wenn es viel schlimmer wird, verständigen Sie den Notruf.", "es": "Si empeora mucho, contacte con urgencias."}, "gloss": {"ase": ["IF", "MUCH", "WORSE", "EMERGENCY", "CONTACT"], "gsg": ["WENN", "VIEL", "SCHLIMMER", "NOTRUF"], "ssp": ["SI", "MUCHO", "PEOR", "URGENCIAS", "CONTACTAR"]}},
+  {"id": "tx-no-sport", "topic": "treatment", "text": {"en": "No sport for two weeks.", "de": "Zwei Wochen lang kein Sport.", "es": "Nada de deporte durante dos semanas."}, "gloss": {"ase": ["TWO", "WEEK", "SPORT", "NOT"], "gsg": ["ZWEI", "WOCHE", "SPORT", "NICHT"], "ssp": ["DOS", "SEMANA", "DEPORTE", "NADA"]}},
+  {"id": "fu-new-appointment", "topic": "follow-up", "text": {"en": "Please make a new appointment at the front desk.", "de": "Bitte vereinbaren Sie an der Anmeldung einen neuen Termin.", "es": "Pida una nueva cita en recepción, por favor."}, "gloss": {"ase": ["FRONT", "DESK", "NEW", "APPOINTMENT", "MAKE", "PLEASE"], "gsg": ["ANMELDUNG", "NEUER", "TERMIN", "MACHEN", "BITTE"], "ssp": ["RECEPCIÓN", "CITA", "NUEVA", "PEDIR", "POR-FAVOR"]}},
+  {"id": "fu-one-week", "topic": "follow-up", "text": {"en": "Come back in one week.", "de": "Kommen Sie in einer Woche wieder.", "es": "Vuelva dentro de una semana."}, "gloss": {"ase": ["ONE", "WEEK", "COME-BACK"], "gsg": ["EINE", "WOCHE", "WIEDERKOMMEN"], "ssp": ["UNA", "SEMANA", "VOLVER"]}},
+  {"id": "fu-results-contact", "topic": "follow-up", "text": {"en": "We will contact you with the results.", "de": "Wir melden uns mit den Ergebnissen bei Ihnen.", "es": "Le avisaremos con los resultados."}, "gloss": {"ase": ["RESULT", "WEUS", "CONTACT", "YOU"], "gsg": ["ERGEBNIS", "WIR", "DICH", "MELDEN"], "ssp": ["RESULTADOS", "NOSOTROS", "AVISAR"]}},
+  {"id": "fu-contact-text", "topic": "follow-up", "text": {"en": "Please contact me by text message or email, not by phone.", "de": "Bitte kontaktieren Sie mich per SMS oder E-Mail, nicht per Telefon.", "es": "Contácteme por mensaje o correo, no por teléfono, por favor."}, "gloss": {"ase": ["CONTACT", "ME", "TEXT", "OR", "EMAIL", "CALLONPHONE", "NOT", "PLEASE"], "gsg": ["BITTE", "SMS", "ODER", "E-MAIL", "TELEFON", "NICHT"], "ssp": ["POR-FAVOR", "MENSAJE", "O", "CORREO", "TELÉFONO", "NO"]}},
+  {"id": "fu-next-when", "topic": "follow-up", "text": {"en": "When is my next appointment?", "de": "Wann ist mein nächster Termin?", "es": "¿Cuándo es mi próxima cita?"}, "gloss": {"ase": ["MINEMY", "NEXT", "APPOINTMENT", "WHEN"], "gsg": ["MEIN", "NÄCHSTER", "TERMIN", "WANN"], "ssp": ["MI", "PRÓXIMA", "CITA", "CUÁNDO"]}},
+  {"id": "fu-tomorrow", "topic": "follow-up", "text": {"en": "Your appointment is tomorrow morning at nine.", "de": "Ihr Termin ist morgen früh um neun.", "es": "Su cita es mañana a las nueve de la mañana."}, "gloss": {"ase": ["YOU", "APPOINTMENT", "TOMORROW", "MORNING", "TIME", "NINE"], "gsg": ["DEIN", "TERMIN", "MORGEN", "FRÜH", "UHR", "NEUN"], "ssp": ["TU", "CITA", "MAÑANA", "TEMPRANO", "HORA", "NUEVE"]}},
+  {"id": "fu-bring-list", "topic": "follow-up", "text": {"en": "Please bring your medication list next time.", "de": "Bitte bringen Sie nächstes Mal Ihren Medikationsplan mit.", "es": "La próxima vez traiga su lista de medicamentos, por favor."}, "gloss": {"ase": ["NEXT", "TIME", "MEDICINE", "LIST", "BRING", "PLEASE"], "gsg": ["NÄCHSTES-MAL", "MEDIKAMENTE", "LISTE", "MITBRINGEN", "BITTE"], "ssp": ["PRÓXIMA-VEZ", "MEDICAMENTOS", "LISTA", "TRAER", "POR-FAVOR"]}},
+  {"id": "fu-cancel", "topic": "follow-up", "text": {"en": "I need to cancel my appointment.", "de": "Ich muss meinen Termin absagen.", "es": "Tengo que cancelar mi cita."}, "gloss": {"ase": ["ME", "APPOINTMENT", "CANCEL", "HAVETO"], "gsg": ["ICH", "TERMIN", "ABSAGEN", "MÜSSEN"], "ssp": ["YO", "CITA", "CANCELAR", "TENER-QUE"]}},
+  {"id": "com-deaf", "topic": "communication", "text": {"en": "I am Deaf.", "de": "Ich bin gehörlos.", "es": "Soy una persona sorda."}, "gloss": {"ase": ["ME", "DEAF"], "gsg": ["ICH", "GEHÖRLOS"], "ssp": ["YO", "SORDO"]}},
+  {"id": "com-slow", "topic": "communication", "text": {"en": "Please speak slowly and look at me.", "de": "Bitte sprechen Sie langsam und schauen Sie mich an.", "es": "Por favor, hable despacio y míreme."}, "gloss": {"ase": ["TALK", "SLOW", "LOOK", "ME", "PLEASE"], "gsg": ["BITTE", "LANGSAM", "SPRECHEN", "MICH", "ANSCHAUEN"], "ssp": ["POR-FAVOR", "HABLAR", "DESPACIO", "MIRAR-ME"]}},
+  {"id": "com-mask", "topic": "communication", "text": {"en": "Can you take off your mask so I can read your lips?", "de": "Können Sie die Maske abnehmen, damit ich von den Lippen ablesen kann?", "es": "¿Puede quitarse la mascarilla para que le lea los labios?"}, "gloss": {"ase": ["MASK", "TAKE-OFF", "CAN", "LIPS", "READ"], "gsg": ["MASKE", "ABNEHMEN", "KANN", "LIPPEN", "ABLESEN"], "ssp": ["MASCARILLA", "QUITAR", "PUEDE", "LABIOS", "LEER"]}},
+  {"id": "com-write", "topic": "communication", "text": {"en": "Can you write it down, please?", "de": "Können Sie es bitte aufschreiben?", "es": "¿Puede escribirlo, por favor?"}, "gloss": {"ase": ["WRITE", "CAN", "PLEASE"], "gsg": ["AUFSCHREIBEN", "KANN", "BITTE"], "ssp": ["ESCRIBIR", "PUEDE", "POR-FAVOR"]}},
+  {"id": "com-repeat", "topic": "communication", "text": {"en": "Can you repeat that, please?", "de": "Können Sie das bitte wiederholen?", "es": "¿Puede repetirlo, por favor?"}, "gloss": {"ase": ["AGAIN", "PLEASE"], "gsg": ["NOCHMAL", "BITTE"], "ssp": ["REPETIR", "POR-FAVOR"]}},
+  {"id": "com-not-understand", "topic": "communication", "text": {"en": "I don't understand.", "de": "Ich verstehe das nicht.", "es": "No lo entiendo."}, "gloss": {"ase": ["ME", "UNDERSTAND", "NOT"], "gsg": ["ICH", "VERSTEHEN", "NICHT"], "ssp": ["YO", "ENTENDER", "NO"]}},
+  {"id": "com-understand", "topic": "communication", "text": {"en": "I understand.", "de": "Ich habe verstanden.", "es": "Entendido."}, "gloss": {"ase": ["ME", "UNDERSTAND"], "gsg": ["ICH", "VERSTEHEN"], "ssp": ["YO", "ENTENDER"]}},
+  {"id": "com-question", "topic": "communication", "text": {"en": "I have a question.", "de": "Ich habe eine Frage.", "es": "Tengo una pregunta."}, "gloss": {"ase": ["ME", "HAVE", "QUESTION"], "gsg": ["ICH", "FRAGE", "HABEN"], "ssp": ["YO", "PREGUNTA", "TENER"]}},
+  {"id": "com-meaning", "topic": "communication", "text": {"en": "What does that word mean?", "de": "Was bedeutet dieses Wort?", "es": "¿Qué significa esa palabra?"}, "gloss": {"ase": ["THAT", "WORD", "MEAN", "WHAT"], "gsg": ["WORT", "BEDEUTEN", "WAS"], "ssp": ["PALABRA", "SIGNIFICAR", "QUÉ"]}},
+  {"id": "com-yes", "topic": "communication", "text": {"en": "Yes.", "de": "Ja.", "es": "Sí."}, "gloss": {"ase": ["YES"], "gsg": ["JA"], "ssp": ["SÍ"]}},
+  {"id": "com-no", "topic": "communication", "text": {"en": "No.", "de": "Nein.", "es": "No."}, "gloss": {"ase": ["NO"], "gsg": ["NEIN"], "ssp": ["NO"]}},
+  {"id": "com-thanks", "topic": "communication", "text": {"en": "Thank you very much.", "de": "Vielen Dank.", "es": "Muchas gracias."}, "gloss": {"ase": ["THANKYOU"], "gsg": ["DANKE"], "ssp": ["GRACIAS"]}},
+  {"id": "com-summary", "topic": "communication", "text": {"en": "Can I have a written summary?", "de": "Kann ich eine schriftliche Zusammenfassung bekommen?", "es": "¿Me puede dar un resumen por escrito?"}, "gloss": {"ase": ["SUMMARY", "PAPER", "GIVE-ME", "CAN"], "gsg": ["ZUSAMMENFASSUNG", "SCHRIFTLICH", "BEKOMMEN", "KANN"], "ssp": ["RESUMEN", "ESCRITO", "DAR", "PUEDE"]}},
+  {"id": "com-wait", "topic": "communication", "text": {"en": "Please wait a moment.", "de": "Bitte warten Sie einen Moment.", "es": "Espere un momento, por favor."}, "gloss": {"ase": ["WAIT", "PLEASE"], "gsg": ["MOMENT", "WARTEN", "BITTE"], "ssp": ["MOMENTO", "ESPERAR", "POR-FAVOR"]}},
+  {"id": "com-hello", "topic": "communication", "text": {"en": "Hello, nice to meet you.", "de": "Hallo, schön, Sie kennenzulernen.", "es": "Hola, encantado de conocerle."}, "gloss": {"ase": ["HELLO", "NICE", "MEET", "YOU"], "gsg": ["HALLO", "SCHÖN", "KENNENLERNEN"], "ssp": ["HOLA", "ENCANTADO", "CONOCER"]}},
+  {"id": "com-bye", "topic": "communication", "text": {"en": "Goodbye, get well soon.", "de": "Auf Wiedersehen, gute Besserung.", "es": "Adiós, que se mejore."}, "gloss": {"ase": ["BYE", "BETTER", "SOON"], "gsg": ["TSCHÜSS", "GUTE-BESSERUNG"], "ssp": ["ADIÓS", "MEJORAR", "PRONTO"]}}
+ ]
 }

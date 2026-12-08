@@ -18,10 +18,10 @@ def client(tmp_path):
     lib = tmp_path / "sign_library"
     lib.mkdir()
     frame = [[0.0, 0.0]] * 104
-    signs = {g: {"n_clips": 1, "frames": [frame] * 4} for g in ["HURT", "WHERE", "FS:A", "FS:N"]}
+    signs = {g: {"n_clips": 1, "frames": [frame] * 4} for g in ["OWIE", "WHERE", "FS:A", "FS:N"]}
     (lib / "ase.json").write_text(json.dumps({"lang": "ase", "fps": 20, "signs": signs}), encoding="utf-8")
     shutil.copytree(DATA / "context_packs", tmp_path / "context_packs")  # symlinks need admin rights on Windows
-    settings = Settings(anthropic_api_key=None, openai_api_key=None, data_dir=tmp_path)
+    settings = Settings(anthropic_api_key=None, openai_api_key=None, data_dir=tmp_path, embeddings="off")
     return TestClient(create_app(settings, converter=RuleConverter()))
 
 
@@ -75,7 +75,8 @@ def test_text_to_sign_validates_against_library(client):
 def test_memory_and_summary(client):
     with client.websocket_connect("/ws/s4") as ws:
         ws.send_json({"type": "signs", "sign_lang": "ase", "spoken_lang": "en", "mode": "doctor",
-                      "signs": [{"candidates": [["ME", 0.9]]}, {"candidates": [["HEADACHE", 0.9]]}]})
+                      "signs": [{"candidates": [["ME", 0.9]]}, {"candidates": [["HEAD", 0.9]]},
+                                {"candidates": [["OWIE", 0.9]]}]})
         ws.receive_json()
         ws.send_json({"type": "text", "text": "Since yesterday?", "spoken_lang": "en", "sign_lang": "ase",
                       "mode": "doctor"})

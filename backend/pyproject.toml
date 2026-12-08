@@ -10,16 +10,16 @@ requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
-    "python-multipart>=0.0.9",
     "pydantic>=2.6",
     "langgraph>=0.2",
     "langchain-core>=0.3",
     "langchain-anthropic>=0.2",
     "langchain-openai>=0.2",
+    "numpy>=1.26",
 ]
 
 [project.optional-dependencies]
-speech = ["faster-whisper>=1.0"]
+rag = ["fastembed>=0.4"]  # local multilingual embeddings for phrase retrieval
 dev = ["pytest>=8", "httpx>=0.27"]
 
 [tool.setuptools]

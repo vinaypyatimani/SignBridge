@@ -5,8 +5,10 @@ __pycache__/
 /data/
 /runs/
 ml/models/
-web/public/models/
 backend/data/sign_library/*.json
+# Deployed from git: the trained recognizer (1.6 MB) and the ASL sign library (13 MB).
+!backend/data/sign_library/ase.json
 .env
 /kaggle_results*/
+/backend/.cache/
 web/public/models_*/

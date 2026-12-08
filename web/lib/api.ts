@@ -82,12 +82,3 @@ export async function fetchModes(): Promise<{ id: string; title: Record<SpokenLa
   const r = await fetch(`${API_URL}/api/modes`);
   return r.ok ? r.json() : [];
 }
-
-export async function transcribe(audio: Blob, lang: SpokenLang): Promise<string> {
-  const body = new FormData();
-  body.append("audio", audio, "speech.webm");
-  body.append("lang", lang);
-  const r = await fetch(`${API_URL}/api/transcribe`, { method: "POST", body });
-  if (!r.ok) throw new Error(r.status === 501 ? "Speech input is not installed on the server." : `Transcription failed (${r.status})`);
-  return (await r.json()).text as string;
-}

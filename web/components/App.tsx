@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Conversation, fetchModes, transcribe, type Caption, type ServerMessage, type SignLang,
+import { Conversation, fetchModes, type Caption, type ServerMessage, type SignLang,
   type SignSequence, type SpokenLang } from "@/lib/api";
 import { BCP47, SIGN_NAMES, SIGN_TO_WRITTEN, SPOKEN_NAMES, strings } from "@/lib/i18n";
 import type { Candidate } from "@/lib/recognizer";
+import { ArrowsIcon, CloseIcon, FlipIcon, SendIcon } from "./icons";
 import SignerCamera from "./SignerCamera";
 import SignPlayer from "./SignPlayer";
 
@@ -24,13 +25,11 @@ export default function App() {
   const [confirm, setConfirm] = useState<Caption | null>(null);
   const [sequence, setSequence] = useState<SignSequence | null>(null);
   const [draft, setDraft] = useState("");
-  const [recording, setRecording] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
 
   const conv = useRef<Conversation | null>(null);
   const lastSent = useRef<Candidate[][]>([]);
-  const recorder = useRef<MediaRecorder | null>(null);
   const settings = { signLang, spokenLang, mode: mode || null };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -100,35 +99,6 @@ export default function App() {
     setDraft("");
   }
 
-  async function startRecording() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream);
-      const chunks: Blob[] = [];
-      rec.ondataavailable = (e) => chunks.push(e.data);
-      rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        try {
-          const text = await transcribe(new Blob(chunks, { type: rec.mimeType }), spokenLang);
-          if (text) { addTurn("speaker", text); conv.current?.sendText(text, settingsRef.current); }
-        } catch (e) {
-          setNotice(e instanceof Error ? e.message : String(e));
-        }
-      };
-      rec.start();
-      recorder.current = rec;
-      setRecording(true);
-    } catch (e) {
-      setNotice(e instanceof Error ? e.message : String(e));
-    }
-  }
-
-  function stopRecording() {
-    recorder.current?.stop();
-    recorder.current = null;
-    setRecording(false);
-  }
-
   async function endConversation() {
     try {
       const r = await conv.current!.summary(SIGN_TO_WRITTEN[signLang]);
@@ -142,38 +112,53 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="bar">
-        <h1 className="brand">TriSign</h1>
-        <label>Sign language
-          <select value={signLang} onChange={(e) => { setSignLang(e.target.value as SignLang); setPending([]); }}>
-            {(Object.keys(SIGN_NAMES) as SignLang[]).map((l) => <option key={l} value={l}>{SIGN_NAMES[l]}</option>)}
-          </select>
-        </label>
-        <label>Spoken language
-          <select value={spokenLang} onChange={(e) => setSpokenLang(e.target.value as SpokenLang)}>
-            {(Object.keys(SPOKEN_NAMES) as SpokenLang[]).map((l) => <option key={l} value={l}>{SPOKEN_NAMES[l]}</option>)}
-          </select>
-        </label>
-        <label>Setting
-          <select value={mode} onChange={(e) => setMode(e.target.value)}>
-            <option value="">General</option>
-            {modes.map((m) => <option key={m.id} value={m.id}>{m.title[spokenLang] ?? m.id}</option>)}
-          </select>
-        </label>
-        <p className="disclaimer">{tSpeaker.notInterpreter}</p>
+      <header className="top">
+        <h1 className="brand"><span className="brand-mark" aria-hidden />TriSign</h1>
+
+        <div className="pair">
+          <label className="select">
+            <span className="sr-only">Sign language</span>
+            <select value={signLang} onChange={(e) => { setSignLang(e.target.value as SignLang); setPending([]); }}>
+              {(Object.keys(SIGN_NAMES) as SignLang[]).map((l) => <option key={l} value={l}>{SIGN_NAMES[l]}</option>)}
+            </select>
+          </label>
+          <span className="pair-arrows"><ArrowsIcon /></span>
+          <label className="select">
+            <span className="sr-only">Spoken language</span>
+            <select value={spokenLang} onChange={(e) => setSpokenLang(e.target.value as SpokenLang)}>
+              {(Object.keys(SPOKEN_NAMES) as SpokenLang[]).map((l) => <option key={l} value={l}>{SPOKEN_NAMES[l]}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="top-end">
+          <span className={`conn ${online ? "ok" : ""}`} role="status" title={online ? "Connected" : tSpeaker.offline}>
+            <span className="conn-dot" aria-hidden />
+            <span className={online ? "sr-only" : "conn-text"}>{online ? "Connected" : tSpeaker.offline}</span>
+          </span>
+          <label className="select quiet">
+            <span className="sr-only">Setting</span>
+            <select value={mode} onChange={(e) => setMode(e.target.value)}>
+              <option value="">General</option>
+              {modes.map((m) => <option key={m.id} value={m.id}>{m.title[spokenLang] ?? m.id}</option>)}
+            </select>
+          </label>
+        </div>
       </header>
 
-      {!online && <p className="banner" role="status">{tSpeaker.offline}</p>}
-      {notice && <p className="banner attention" role="alert" onClick={() => setNotice(null)}>{notice}</p>}
-
       <main className="sides">
-        <section className="side side-signer" aria-label={tSigner.signer}>
-          <div className="side-head">
-            <h2>{tSigner.signer} <span className="lang">{SIGN_NAMES[signLang]}</span></h2>
-            <div className="toggles">
-              <button className={`chip ${!spelling ? "on" : ""}`} aria-pressed={!spelling} onClick={() => setSpelling(false)}>{tSigner.signMode}</button>
-              <button className={`chip ${spelling ? "on" : ""}`} aria-pressed={spelling} onClick={() => setSpelling(true)}>{tSigner.spellMode}</button>
-              <label className="check"><input type="checkbox" checked={leftHanded} onChange={(e) => setLeftHanded(e.target.checked)} /> {tSigner.leftHanded}</label>
+        <section className="panel signer" aria-label={tSigner.signer}>
+          <div className="panel-head">
+            <h2 className="role"><span className="role-dot" aria-hidden />{tSigner.signer}<span className="lang">{SIGN_NAMES[signLang]}</span></h2>
+            <div className="tools">
+              <div className="segmented" role="group" aria-label="Recognition mode">
+                <button aria-pressed={!spelling} onClick={() => setSpelling(false)}>{tSigner.signMode}</button>
+                <button aria-pressed={spelling} onClick={() => setSpelling(true)}>{tSigner.spellMode}</button>
+              </div>
+              <label className="switch">
+                <input type="checkbox" role="switch" checked={leftHanded} onChange={(e) => setLeftHanded(e.target.checked)} />
+                <span>{tSigner.leftHanded}</span>
+              </label>
             </div>
           </div>
 
@@ -184,15 +169,15 @@ export default function App() {
 
           {pending.length > 0 && (
             <div className="pending">
-              <span className="muted">{tSigner.youSigned}:</span>
+              <span className="eyebrow">{tSigner.youSigned}</span>
               <span className="gloss-line">{pending.map((c) => c[0][0]).join(" ")}</span>
-              <button className="button signer small" onClick={flush}>{tSigner.send}</button>
+              <button className="button primary small" onClick={flush}>{tSigner.send}</button>
             </div>
           )}
 
           {confirm?.confirm && (
             <div className="confirm" role="alertdialog" aria-label={tSigner.didYouMean}>
-              <p className="confirm-title">{tSigner.didYouMean}</p>
+              <p className="eyebrow attention">{tSigner.didYouMean}</p>
               {confirm.confirm.uncertain_signs.map((u) => (
                 <div key={u.index} className="confirm-row">
                   {u.options.map((g) => <button key={g} className="chip" onClick={() => chooseOption(u.index, g)}>{g}</button>)}
@@ -210,48 +195,68 @@ export default function App() {
           )}
         </section>
 
-        <section className={`side side-speaker ${flipped ? "flipped" : ""}`} aria-label={tSpeaker.speaker}>
-          <div className="side-head">
-            <h2>{tSpeaker.speaker} <span className="lang">{SPOKEN_NAMES[spokenLang]}</span></h2>
-            <div className="toggles">
-              <label className="check"><input type="checkbox" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} /> {tSpeaker.readAloud}</label>
-              <button className="chip" aria-pressed={flipped} onClick={() => setFlipped((f) => !f)}>{tSpeaker.flip}</button>
+        <section className={`panel speaker ${flipped ? "flipped" : ""}`} aria-label={tSpeaker.speaker}>
+          <div className="panel-head">
+            <h2 className="role"><span className="role-dot" aria-hidden />{tSpeaker.speaker}<span className="lang">{SPOKEN_NAMES[spokenLang]}</span></h2>
+            <div className="tools">
+              <label className="switch">
+                <input type="checkbox" role="switch" checked={readAloud} onChange={(e) => setReadAloud(e.target.checked)} />
+                <span>{tSpeaker.readAloud}</span>
+              </label>
+              <button className="icon-button" aria-pressed={flipped} aria-label={tSpeaker.flip} title={tSpeaker.flip}
+                onClick={() => setFlipped((f) => !f)}><FlipIcon /></button>
             </div>
           </div>
 
-          <p className={`caption ${lastSignerTurn ? "" : "muted"}`} aria-live="polite">
-            {lastSignerTurn?.text ?? tSpeaker.waiting}
+          <p className={`caption ${lastSignerTurn ? "" : "empty"}`} aria-live="polite">
+            <span key={lastSignerTurn?.id ?? "empty"} className="caption-text">{lastSignerTurn?.text ?? tSpeaker.waiting}</span>
           </p>
 
-          <ol className="transcript">
-            {turns.map((t) => (
-              <li key={t.id} className={`turn ${t.who}`}>
-                <span className="turn-text">{t.text}</span>
-                {t.detail && <span className="turn-detail">{t.detail}</span>}
-              </li>
-            ))}
-          </ol>
+          {turns.length > 0 && (
+            <ol className="transcript">
+              {turns.map((t) => (
+                <li key={t.id} className={`turn ${t.who}`}>
+                  <span className="turn-text">{t.text}</span>
+                  {t.detail && <span className="turn-detail">{t.detail}</span>}
+                </li>
+              ))}
+            </ol>
+          )}
 
           <div className="compose">
-            <button className={`button speaker mic ${recording ? "recording" : ""}`}
-              onPointerDown={startRecording} onPointerUp={stopRecording} onPointerLeave={() => recording && stopRecording()}>
-              {recording ? tSpeaker.listening : tSpeaker.holdToTalk}
-            </button>
-            <form className="type" onSubmit={(e) => { e.preventDefault(); sendDraft(); }}>
-              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={tSpeaker.typeHere} lang={spokenLang} aria-label={tSpeaker.typeHere} />
-              <button className="button speaker" type="submit">{tSpeaker.send}</button>
+            <form className="composer" onSubmit={(e) => { e.preventDefault(); sendDraft(); }}>
+              <input value={draft} onChange={(e) => setDraft(e.target.value)} lang={spokenLang} aria-label={tSpeaker.typeHere}
+                placeholder={tSpeaker.typeHere} />
+              <button className="send" type="submit" aria-label={tSpeaker.send} title={tSpeaker.send} disabled={!draft.trim()}>
+                <SendIcon />
+              </button>
             </form>
+            <div className="compose-foot">
+              <button className="link" onClick={endConversation}>{tSpeaker.end}</button>
+            </div>
           </div>
-          <button className="link end" onClick={endConversation}>{tSpeaker.end}</button>
         </section>
       </main>
 
+      <footer className="foot">{tSpeaker.notInterpreter}</footer>
+
+      {notice && (
+        <div className="toast" role="alert">
+          <span>{notice}</span>
+          <button className="icon-button" aria-label={tSpeaker.close} onClick={() => setNotice(null)}><CloseIcon /></button>
+        </div>
+      )}
+
       {summary !== null && (
-        <dialog open className="summary">
-          <h2>{tSigner.summary}</h2>
-          <pre>{summary}</pre>
-          <button className="button signer" onClick={() => setSummary(null)}>{tSigner.close}</button>
-        </dialog>
+        <div className="scrim" onClick={() => setSummary(null)}>
+          <dialog open className="summary" onClick={(e) => e.stopPropagation()}>
+            <div className="summary-head">
+              <h2>{tSigner.summary}</h2>
+              <button className="icon-button" aria-label={tSigner.close} onClick={() => setSummary(null)}><CloseIcon /></button>
+            </div>
+            <pre>{summary}</pre>
+          </dialog>
+        </div>
       )}
     </div>
   );

@@ -10,6 +10,17 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
+
+
+def _compact(entry: dict) -> dict:
+    """Frames as one float32 array: ~7 MB for 250 signs instead of ~140 MB of Python lists
+    (this decides whether the API fits a small server)."""
+    try:
+        return {**entry, "frames": np.asarray(entry["frames"], dtype=np.float32)}
+    except (TypeError, ValueError):  # ragged or null values: keep as loaded
+        return entry
+
 
 @dataclass
 class SignLibrary:
@@ -22,7 +33,7 @@ class SignLibrary:
         if not path.exists():
             return cls(lang)
         data = json.loads(path.read_text(encoding="utf-8"))
-        return cls(lang, data.get("fps", 20.0), data.get("signs", {}))
+        return cls(lang, data.get("fps", 20.0), {g: _compact(e) for g, e in data.get("signs", {}).items()})
 
     @property
     def glosses(self) -> list[str]:
@@ -33,7 +44,11 @@ class SignLibrary:
 
     def frames(self, gloss: str) -> list | None:
         entry = self.signs.get(gloss)
-        return entry["frames"] if entry else None
+        if not entry:
+            return None
+        f = entry["frames"]
+        # Back to JSON-ready lists; 4 decimals is far below a pixel at the avatar's size.
+        return np.round(f.astype(np.float64), 4).tolist() if isinstance(f, np.ndarray) else f
 
     def can_spell(self, letter: str) -> bool:
         return f"FS:{letter}" in self.signs

@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -29,7 +29,6 @@ from .context import ContextPacks
 from .converter import llm_provider, make_converter
 from .languages import SIGN_LANGUAGES, SPOKEN_LANGUAGES
 from .sign_library import Libraries
-from .speech import SpeechUnavailable, transcribe
 
 log = logging.getLogger("trisign")
 
@@ -41,17 +40,20 @@ class SummaryRequest(BaseModel):
 def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
     settings = settings or Settings()
     packs = ContextPacks(settings.data_dir / "context_packs")
+    if settings.embeddings == "local":
+        packs.index_in_background(settings.model_cache)
     libs = Libraries(settings.data_dir / "sign_library", list(SIGN_LANGUAGES))
     agent = SignAgent(settings, converter or make_converter(settings), packs, libs)
 
     app = FastAPI(title="TriSign API", version="0.1.0")
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"],
-                       allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=[o.strip().rstrip("/") for o in settings.cors_origins],
+                       allow_origin_regex=settings.cors_origin_regex, allow_methods=["*"], allow_headers=["*"])
     app.state.agent = agent
 
     @app.get("/api/health")
     def health():
         return {"ok": True, "llm": llm_provider(settings) or "rule-based fallback",
+                "retrieval": "hybrid" if packs.embeddings == "ready" else f"keywords+glosses (embeddings {packs.embeddings})",
                 "library": {l: len(libs[l].glosses) for l in SIGN_LANGUAGES}}
 
     @app.get("/api/languages")
@@ -74,15 +76,6 @@ def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
         if req.lang not in SPOKEN_LANGUAGES:
             raise HTTPException(400, "lang must be en, de or es")
         return {"summary": agent.summary(session_id, req.lang), "turns": agent.history(session_id)}
-
-    @app.post("/api/transcribe")
-    async def stt(audio: UploadFile = File(...), lang: str = Form("en")):
-        if lang not in SPOKEN_LANGUAGES:
-            raise HTTPException(400, "lang must be en, de or es")
-        try:
-            return transcribe(await audio.read(), lang, settings.whisper_model, settings.whisper_device)
-        except SpeechUnavailable as e:
-            raise HTTPException(501, str(e))
 
     @app.websocket("/ws/{session_id}")
     async def ws(socket: WebSocket, session_id: str):

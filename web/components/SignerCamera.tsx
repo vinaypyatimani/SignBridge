@@ -9,6 +9,7 @@ import { Recognizer, type Candidate } from "@/lib/recognizer";
 import { Segmenter } from "@/lib/segmenter";
 import type { SignLang } from "@/lib/api";
 import type { Strings } from "@/lib/i18n";
+import { CameraIcon } from "./icons";
 
 type Props = {
   signLang: SignLang;
@@ -132,24 +133,26 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
 
   return (
     <div className="camera">
-      <div className={`camera-frame ${signing ? "is-signing" : ""}`}>
+      <div className={`camera-frame ${signing ? "is-signing" : ""} ${on ? "is-on" : ""}`}>
         <video ref={video} playsInline muted className="mirrored" />
         <canvas ref={canvas} className="mirrored overlay" aria-hidden />
+        {on && <span className="live-pill" aria-hidden><span className="live-dot" />{spelling ? t.spellMode : t.signMode}</span>}
         {!on && (
           <div className="camera-empty">
+            <span className="camera-empty-icon"><CameraIcon /></span>
             <p>{t.cameraOff}</p>
-            <button className="button signer" onClick={start}>{t.startCamera}</button>
+            <button className="button primary" onClick={start}>{t.startCamera}</button>
           </div>
+        )}
+        {live.length > 0 && !spelling && (
+          <ol className="candidates" aria-label="Top guesses for the last sign">
+            {live.slice(0, 3).map(([g, p]) => (
+              <li key={g}><span className="gloss">{g}</span><span className="prob">{Math.round(p * 100)}%</span></li>
+            ))}
+          </ol>
         )}
       </div>
       {status && <p className="status" role="status">{status}</p>}
-      {live.length > 0 && !spelling && (
-        <ol className="candidates" aria-label="Top guesses for the last sign">
-          {live.slice(0, 3).map(([g, p]) => (
-            <li key={g}><span className="gloss">{g}</span> <span className="prob">{Math.round(p * 100)}%</span></li>
-          ))}
-        </ol>
-      )}
     </div>
   );
 }

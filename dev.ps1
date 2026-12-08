@@ -72,7 +72,7 @@ switch ($Task) {
         if ($Cuda) {
             Invoke-Step $Py @("-m", "pip", "install", "torch", "--index-url", "https://download.pytorch.org/whl/$Cuda")
         }
-        Invoke-Step $Py @("-m", "pip", "install", "-e", "ml[dev]", "-e", "backend[dev]")
+        Invoke-Step $Py @("-m", "pip", "install", "-e", "ml[dev]", "-e", "backend[dev,rag]")
         # MediaPipe for Python is only needed to extract landmarks from your own videos.
         try { Invoke-Step $Py @("-m", "pip", "install", "-e", "ml[extract]") }
         catch { Write-Host "MediaPipe for Python did not install (only needed for video extraction): $_" -ForegroundColor Yellow }

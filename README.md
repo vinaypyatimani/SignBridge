@@ -5,9 +5,9 @@ A two-way conversation aid between a Deaf signer and a hearing speaker, using on
 - **Sign languages:** ASL (`ase`), DGS (`gsg`), LSE (`ssp`)
 - **Spoken languages:** English, German, Spanish, in any combination (a DGS signer can talk with a Spanish speaker)
 - **Sign → text/speech:** the browser tracks hands, face and body with MediaPipe, recognizes signs with an on-device ONNX model, and an agent turns the glosses into a sentence
-- **Speech/text → sign:** Whisper transcribes, the agent glosses the sentence, and a player signs it from a library of verified recordings, fingerspelling anything it has no sign for
+- **Text → sign:** the hearing person types, the agent glosses the sentence, and a player signs it from a library of verified recordings, fingerspelling anything it has no sign for
 
-Signing video never leaves the device. The server only receives glosses, text and (for speech input) microphone audio.
+Signing video never leaves the device. The server only receives glosses and text.
 
 TriSign is a communication aid, not a replacement for a qualified interpreter.
 
@@ -44,14 +44,27 @@ make backend          # terminal 1: API on http://localhost:8000
 make web              # terminal 2: app on http://localhost:3000
 ```
 
-Set `ANTHROPIC_API_KEY` before `make backend` to use Claude for gloss ↔ sentence conversion. Without it the backend uses a rule-based fallback that matches the phrase packs and joins glosses, which is enough to try the app but not for real conversations. For speech input, also run `pip install -e "backend[speech]"`.
+Set `ANTHROPIC_API_KEY` before `make backend` to use Claude for gloss ↔ sentence conversion. Without it the backend uses a rule-based fallback that matches the phrase packs and joins glosses, which is enough to try the app but not for real conversations.
+### Medical appointments (retrieval)
+
+Choose **Medical appointment** under Setting. The agent then retrieves matching phrases from `backend/data/context_packs/doctor.json` (about 140 phrases in English, German and Spanish, with ASL/DGS/LSE gloss drafts, covering check-in, symptoms, history, medication, examination, tests, treatment, follow-up and Deaf communication needs) and gives them to the LLM as examples. Retrieval is hybrid:
+
+- **gloss match**: the recognizer's top candidates against each phrase's glosses, weighted by probability and gloss rarity, so a sign ranked second can still be recovered;
+- **keywords**: BM25 over all three languages, without function words;
+- **meaning**: a local multilingual embedding model (`pip install -e "backend[rag]"`, downloaded once to `backend/.cache/models`). It runs on this machine, so no conversation text leaves it for search. It loads in the background; until then, and with `TRISIGN_EMBEDDINGS=off`, search uses glosses and keywords only. `/api/health` shows which is active.
+
+The phrase glosses are drafts: have Deaf signers review them before real use. TriSign is a communication aid, not a replacement for a qualified medical interpreter.
+
+## Deploying
+
+The web app runs on Vercel and the API on Render (Docker, Frankfurt): see [DEPLOY.md](DEPLOY.md).
 
 ## Repository layout
 
 ```
 shared/     landmark_spec.json: which landmarks the model uses, shared by Python and the browser
 ml/         data preparation, training, ONNX export, sign library builder (Python, PyTorch)
-backend/    FastAPI + LangGraph agent, phrase packs, sign library, Whisper (Python)
+backend/    FastAPI + LangGraph agent, phrase packs, sign library (Python)
 web/        Next.js app: camera, MediaPipe, ONNX Runtime Web, captions, sign player (TypeScript)
 scripts/    demo.sh
 ```
@@ -110,7 +123,6 @@ Only put signs a Deaf reviewer has checked into the sign library (`--verified`).
 | Recognition (shared encoder, one head per language, CTC fingerspelling) | browser (ONNX) | `web/lib/recognizer.ts`, `ml/trisign_ml/model.py` |
 | Glosses ↔ sentence, context modes, memory, summary | backend | `backend/app/agent.py`, `backend/app/converter.py` |
 | Sign library and fingerspelling fallback | backend | `backend/app/sign_library.py` |
-| Speech to text | backend | `backend/app/speech.py` (faster-whisper) |
 | Text to speech | browser | Web Speech API |
 
 The Python and TypeScript preprocessing must stay identical. `shared/preprocess_fixture.json` holds frames and expected features from Python; `web/lib/preprocess.test.ts` checks the TypeScript port against it. Regenerate it with `PYTHONPATH=ml python ml/scripts/make_preprocess_fixture.py` after changing `preprocess.py`.
@@ -122,7 +134,7 @@ make test
 ```
 
 - `ml/tests`: spec consistency, normalization, mirroring, signer-independent splits, padding invariance, and a small end-to-end run that trains, exports to int8 ONNX and checks ONNX against PyTorch
-- `backend/tests`: phrase packs cover all languages, cross-language captions, the confirm step for low confidence, library validation and fingerspelling fallback, conversation memory
+- `backend/tests`: phrase packs cover all languages, hybrid retrieval (gloss match, keywords, embeddings; the real model runs with `TRISIGN_TEST_EMBEDDINGS=1`), cross-language captions, the confirm step for low confidence, library validation and fingerspelling fallback, conversation memory
 - `web`: Python/TypeScript preprocessing parity
 
 ## Before real use

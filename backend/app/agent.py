@@ -45,7 +45,7 @@ class SignAgent:
         def phrase_search(query: str, mode: str) -> list[str]:
             """Find phrase-pack entries for the active context mode that match the query."""
             pack = packs.get(mode)
-            return [p.id for p, _ in pack.search(query)] if pack else []
+            return [p.id for p in pack.search(query, k=6)] if pack else []
 
         @tool
         def sign_library_lookup(gloss: str, sign_lang: str) -> dict:
@@ -69,16 +69,15 @@ class SignAgent:
                 if (state.get("mode"), i) in self._phrases]
 
     def retrieve(self, state: State) -> dict:
+        pack = self.packs.get(state.get("mode"))
+        if not pack:
+            return {"context_ids": []}
         if state["direction"] == "sign_to_text":
-            query = " ".join(c[0][0] for c in state["candidates"] if c).replace("-", " ")
+            # All top candidates take part, so a phrase can rescue a sign the recognizer ranked second.
+            cands = [[(g, float(p)) for g, p in c] for c in state["candidates"]]
+            ids = [p.id for p in pack.search_signs(cands, state["sign_lang"], k=8)]
         else:
-            query = state["text"]
-        mode = state.get("mode") or ""
-        ids = self.phrase_search.invoke({"query": query, "mode": mode}) if mode else []
-        if state["direction"] == "sign_to_text" and mode:
-            # Gloss words rarely match spoken text, so also include the whole (small) pack.
-            pack = self.packs.get(mode)
-            ids = list(dict.fromkeys(ids + [p.id for p in pack.phrases][:12]))
+            ids = self.phrase_search.invoke({"query": state["text"], "mode": pack.mode})
         return {"context_ids": ids}
 
     def sign_to_text(self, state: State) -> dict:

@@ -1,0 +1,23 @@
+# Render blueprint for the TriSign API (the web app runs on Vercel). See DEPLOY.md.
+services:
+  - type: web
+    name: trisign-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: frankfurt          # EU: keep health-related conversations in the EU
+    plan: starter              # 512 MB. For embedding search set TRISIGN_EMBEDDINGS=local and use standard (2 GB)
+    numInstances: 1            # conversation memory lives in the process: keep a single instance
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false            # entered in the Render dashboard, never stored in the repo
+      - key: TRISIGN_CORS_ORIGINS
+        sync: false            # your Vercel URL, e.g. https://signbridge.vercel.app
+      - key: TRISIGN_CORS_ORIGIN_REGEX
+        sync: false            # optional, for preview deployments: ^https://signbridge-[\w-]+\.vercel\.app$
+      - key: TRISIGN_EMBEDDINGS
+        value: "off"           # "local" needs the standard plan (the model uses ~700 MB)
+      - key: TRISIGN_LLM_MODEL
+        value: gpt-4o-mini

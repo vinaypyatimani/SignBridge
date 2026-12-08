@@ -1,0 +1,7 @@
+.cache/
+.pytest_cache/
+**/__pycache__/
+*.egg-info/
+tests/
+data/sign_library/*_demo.json
+.env

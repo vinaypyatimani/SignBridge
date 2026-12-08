@@ -8,6 +8,7 @@ import type { SequenceItem, SignSequence } from "@/lib/api";
 import {
   blend, complete, drawAvatar, drawBadge, readPalette, restFrame, sample, smooth, spellFrame, type Frame,
 } from "@/lib/avatar";
+import { ReplayIcon } from "./icons";
 
 const EASE_MS = 220;    // glide from the previous pose into each sign or letter
 const SETTLE_MS = 450;  // glide back to rest after the last sign
@@ -80,9 +81,13 @@ export default function SignPlayer({ sequence, speed, emptyText }: { sequence: S
       <figcaption>
         {sequence ? (
           <>
-            <span className="player-gloss">{label || sequence.glosses.join(" ")}</span>
-            <span className="player-text">{sequence.text}</span>
-            <button className="link" onClick={() => setReplay((r) => r + 1)}>Replay</button>
+            <span className="player-words">
+              <span className="player-gloss">{label || sequence.glosses.join(" ")}</span>
+              <span className="player-text">{sequence.text}</span>
+            </span>
+            <button className="icon-button" aria-label="Replay" title="Replay" onClick={() => setReplay((r) => r + 1)}>
+              <ReplayIcon />
+            </button>
           </>
         ) : <span className="player-text muted">{emptyText}</span>}
       </figcaption>

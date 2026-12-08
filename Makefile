@@ -1,7 +1,7 @@
 .PHONY: install models demo backend web test
 
 install:            ## Python + Node dependencies
-	pip install -e "ml[dev]" -e "backend[dev]"
+	pip install -e "ml[dev]" -e "backend[dev,rag]"
 	cd web && npm install
 
 models:             ## MediaPipe models for extraction (Python) and live tracking (browser)

@@ -4,7 +4,7 @@ import "@fontsource/atkinson-hyperlegible/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TriSign",
+  title: "SignBridge",
   description: "Two-way conversation aid between DGS, ASL or LSE and German, English or Spanish.",
 };
 

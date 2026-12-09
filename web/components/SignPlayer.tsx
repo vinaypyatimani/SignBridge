@@ -1,13 +1,15 @@
 "use client";
-// Plays a sign sequence from the library on the 2D avatar in lib/avatar.ts (the planned
-// Three.js avatar can replace it using the same frames). Frames are normalized: shoulders
-// centred at (0, 0), shoulder width 1. The avatar glides into each sign, rests between
-// sequences, and breathes and blinks unless the viewer prefers reduced motion.
+// Plays a sign sequence from the library. Frames are normalized: shoulders centred at (0, 0),
+// shoulder width 1. The 3D avatar (lib/avatar3d.ts) loads in the background; until it is ready,
+// or if WebGL or the model is unavailable, the 2D avatar (lib/avatar.ts) draws the same poses.
+// The avatar glides into each sign, rests between sequences, and breathes and blinks unless the
+// viewer prefers reduced motion.
 import { useEffect, useRef, useState } from "react";
 import type { SequenceItem, SignSequence } from "@/lib/api";
 import {
   blend, complete, drawAvatar, drawBadge, readPalette, restFrame, sample, smooth, spellFrame, type Frame,
 } from "@/lib/avatar";
+import type { Avatar3D } from "@/lib/avatar3d";
 import { ReplayIcon } from "./icons";
 
 const EASE_MS = 220;    // glide from the previous pose into each sign or letter
@@ -37,9 +39,39 @@ const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * 
 
 export default function SignPlayer({ sequence, speed, emptyText }: { sequence: SignSequence | null; speed: number; emptyText: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const avatar = useRef<Avatar3D | null>(null);
   const shown = useRef<Frame | null>(null); // last pose drawn, so a new sequence starts from where the avatar is
   const [label, setLabel] = useState("");
   const [replay, setReplay] = useState(0);
+  const [threeD, setThreeD] = useState(false);
+
+  // Load the 3D avatar once; the player keeps drawing in 2D until it is ready.
+  // A fresh canvas per mount, so a remount never shares a WebGL context with a disposed renderer.
+  useEffect(() => {
+    const host = stage.current;
+    if (!host) return;
+    const c = document.createElement("canvas");
+    c.className = "player-3d";
+    c.setAttribute("aria-hidden", "true");
+    host.prepend(c);
+    let cancelled = false;
+    import("@/lib/avatar3d")
+      .then(({ Avatar3D }) => Avatar3D.create(c))
+      .then((a) => {
+        if (cancelled) return a.dispose();
+        avatar.current = a;
+        setThreeD(true);
+      })
+      .catch((e) => console.warn("3D avatar unavailable, using the 2D avatar:", e));
+    return () => {
+      cancelled = true;
+      avatar.current?.dispose();
+      avatar.current = null;
+      c.remove();
+      setThreeD(false);
+    };
+  }, []);
 
   useEffect(() => {
     const c = canvas.current;
@@ -71,7 +103,9 @@ export default function SignPlayer({ sequence, speed, emptyText }: { sequence: S
       }
       shown.current = pose;
       ctx.clearRect(0, 0, c.width, c.height);
-      drawAvatar(ctx, pose, c.width, c.height, pal, motion && now % BLINK_EVERY_MS < BLINK_MS);
+      const a = avatar.current;
+      if (a) a.render(pose, now, { motion, spelling: !!badge?.letter });
+      else drawAvatar(ctx, pose, c.width, c.height, pal, motion && now % BLINK_EVERY_MS < BLINK_MS);
       if (badge) drawBadge(ctx, badge, c.width, c.height, pal);
       raf = requestAnimationFrame(tick);
     };
@@ -81,7 +115,9 @@ export default function SignPlayer({ sequence, speed, emptyText }: { sequence: S
 
   return (
     <figure className="player">
-      <canvas ref={canvas} width={960} height={720} aria-label={sequence ? `Signing: ${sequence.glosses.join(" ")}` : emptyText} />
+      <div ref={stage} className={`player-stage${threeD ? " is-3d" : ""}`}>
+        <canvas ref={canvas} width={960} height={720} aria-label={sequence ? `Signing: ${sequence.glosses.join(" ")}` : emptyText} />
+      </div>
       <figcaption>
         {sequence ? (
           <>

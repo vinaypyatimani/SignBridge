@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
     libs = Libraries(settings.data_dir / "sign_library", list(SIGN_LANGUAGES))
     agent = SignAgent(settings, converter or make_converter(settings), packs, libs)
 
-    app = FastAPI(title="TriSign API", version="0.1.0")
+    app = FastAPI(title="SignBridge API", version="0.1.0")
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip().rstrip("/") for o in settings.cors_origins],
                        allow_origin_regex=settings.cors_origin_regex, allow_methods=["*"], allow_headers=["*"])
     app.state.agent = agent
@@ -53,7 +53,7 @@ def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
     @app.get("/", include_in_schema=False)
     def root():
         # The API has no pages; point anyone opening the bare URL at the health check.
-        return {"service": "TriSign API", "health": "/api/health", "docs": "/docs"}
+        return {"service": "SignBridge API", "health": "/api/health", "docs": "/docs"}
 
     @app.get("/api/health")
     def health():

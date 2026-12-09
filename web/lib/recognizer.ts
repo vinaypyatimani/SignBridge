@@ -68,20 +68,26 @@ export class Recognizer {
       .slice(0, k);
   }
 
-  /** Greedy CTC decode of a fingerspelled word. */
-  async spell(frames: HolisticFrame[], leftHanded: boolean): Promise<string> {
-    if (!this.spellSession) return "";
+  /**
+   * Greedy CTC decode of a fingerspelled word. `confidence` is the mean probability of the
+   * emitted letters (0 when nothing was read).
+   */
+  async spell(frames: HolisticFrame[], leftHanded: boolean): Promise<{ word: string; confidence: number }> {
+    if (!this.spellSession) return { word: "", confidence: 0 };
     const lp = await this.run(this.spellSession, frames, FS_MAX_FRAMES, leftHanded, false);
     const classes = this.alphabet.length + 1;
     const steps = Math.min(frames.length, FS_MAX_FRAMES);
-    let prev = 0;
-    let word = "";
+    let prev = 0, word = "", sum = 0, n = 0;
     for (let t = 0; t < steps; t++) {
       let best = 0;
       for (let c = 1; c < classes; c++) if (lp[t * classes + c] > lp[t * classes + best]) best = c;
-      if (best !== prev && best !== 0) word += this.alphabet[best - 1];
+      if (best !== prev && best !== 0) {
+        word += this.alphabet[best - 1];
+        sum += Math.exp(lp[t * classes + best]);
+        n++;
+      }
       prev = best;
     }
-    return word;
+    return { word: word.trim(), confidence: n ? sum / n : 0 };
   }
 }

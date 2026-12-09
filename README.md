@@ -144,4 +144,10 @@ make test
 - The phrase-pack glosses in `backend/data/context_packs/` are drafts written without Deaf review. Have signers of each language correct them.
 - Check each dataset's licence. Most are research-only; a commercial product needs consented data of your own.
 - The segmenter in `web/lib/segmenter.ts` uses hand-tuned thresholds. Tune them with real signers, or replace them with a learned boundary model.
-- The sign player is a 2D skeleton. The planned Three.js avatar can replace `web/components/SignPlayer.tsx` using the same sequence data.
+- The sign library stores only x and y, so the 3D avatar guesses depth (wrists in front of the body, finger curl from how short a bone looks). Rebuilding the library with MediaPipe's z values would make hands and finger curls more accurate; `liftHand` in `web/lib/pose3d.ts` already uses depth when a frame has it.
+
+## Avatar
+
+The signing avatar (`web/lib/avatar3d.ts`) is a rigged 3D person rendered with three.js. Each library frame is retargeted onto the skeleton: wrists are placed relative to the mouth, a two-bone solve finds the elbows, and arm, hand and finger bones turn to match the landmarks. Brows (raised or furrowed), mouth opening and head tilt come from the face points; blinking, breathing, small head motion and gaze are added unless the viewer prefers reduced motion. If WebGL or the model is unavailable, the 2D avatar in `web/lib/avatar.ts` plays the same frames.
+
+The model is `Male_Adult_04` from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT licence, copyright 2020 Microsoft; see `web/public/avatar/LICENSE.txt`). Its 2K TGA textures were converted to 1K JPEG/WebP (the head colour map stays at 2K), and specular maps were dropped. To use another Rocketbox avatar, put its `*_facial.fbx` at `web/public/avatar/signer.fbx`, convert its textures the same way, and update `MATERIALS` in `web/lib/avatar3d.ts`.

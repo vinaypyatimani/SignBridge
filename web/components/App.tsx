@@ -16,7 +16,6 @@ export default function App() {
   const [mode, setMode] = useState<string>("");
   const [modes, setModes] = useState<{ id: string; title: Record<SpokenLang, string> }[]>([]);
   const [leftHanded, setLeftHanded] = useState(false);
-  const [spelling, setSpelling] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [readAloud, setReadAloud] = useState(true);
   const [online, setOnline] = useState(false);
@@ -113,7 +112,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1 className="brand"><span className="brand-mark" aria-hidden />TriSign</h1>
+        <h1 className="brand"><span className="brand-mark" aria-hidden />SignBridge</h1>
 
         <div className="pair">
           <label className="select">
@@ -146,15 +145,11 @@ export default function App() {
         </div>
       </header>
 
-      <main className="sides">
+      <main className="stage">
         <section className="panel signer" aria-label={tSigner.signer}>
           <div className="panel-head">
             <h2 className="role"><span className="role-dot" aria-hidden />{tSigner.signer}<span className="lang">{SIGN_NAMES[signLang]}</span></h2>
             <div className="tools">
-              <div className="segmented" role="group" aria-label="Recognition mode">
-                <button aria-pressed={!spelling} onClick={() => setSpelling(false)}>{tSigner.signMode}</button>
-                <button aria-pressed={spelling} onClick={() => setSpelling(true)}>{tSigner.spellMode}</button>
-              </div>
               <label className="switch">
                 <input type="checkbox" role="switch" checked={leftHanded} onChange={(e) => setLeftHanded(e.target.checked)} />
                 <span>{tSigner.leftHanded}</span>
@@ -162,7 +157,8 @@ export default function App() {
             </div>
           </div>
 
-          <SignerCamera signLang={signLang} leftHanded={leftHanded} spelling={spelling} t={tSigner}
+          <SignerCamera signLang={signLang} leftHanded={leftHanded} t={tSigner}
+            caption={lastSignerTurn ? { id: lastSignerTurn.id, text: lastSignerTurn.text } : null}
             onSign={(c) => setPending((p) => [...p, c])}
             onSpelled={(w) => setPending((p) => [...p, [[`FS:${w}`, 1]]])}
             onUtteranceEnd={flush} />
@@ -189,10 +185,6 @@ export default function App() {
             </div>
           )}
 
-          <SignPlayer sequence={sequence} speed={1} emptyText={tSigner.incoming} />
-          {sequence && sequence.not_in_library.length > 0 && (
-            <p className="muted small">{tSigner.notInLibrary} {sequence.not_in_library.join(", ")}.</p>
-          )}
         </section>
 
         <section className={`panel speaker ${flipped ? "flipped" : ""}`} aria-label={tSpeaker.speaker}>
@@ -208,11 +200,13 @@ export default function App() {
             </div>
           </div>
 
-          <p className={`caption ${lastSignerTurn ? "" : "empty"}`} aria-live="polite">
-            <span key={lastSignerTurn?.id ?? "empty"} className="caption-text">{lastSignerTurn?.text ?? tSpeaker.waiting}</span>
-          </p>
+          {/* The signing avatar faces the signer; it sits on this side so the camera can be large. */}
+          <SignPlayer sequence={sequence} speed={1} emptyText={tSigner.incoming} />
+          {sequence && sequence.not_in_library.length > 0 && (
+            <p className="muted small">{tSigner.notInLibrary} {sequence.not_in_library.join(", ")}.</p>
+          )}
 
-          {turns.length > 0 && (
+          {turns.length === 0 ? <p className="transcript-empty muted">{tSpeaker.waiting}</p> : (
             <ol className="transcript">
               {turns.map((t) => (
                 <li key={t.id} className={`turn ${t.who}`}>

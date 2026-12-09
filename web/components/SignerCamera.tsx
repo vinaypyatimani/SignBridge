@@ -4,9 +4,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { HolisticLandmarker } from "@mediapipe/tasks-vision";
 import { createHolistic, detect } from "@/lib/holistic";
-import { FS_MAX_FRAMES, SPEC, type HolisticFrame } from "@/lib/preprocess";
+import { SpellDetector } from "@/lib/fingerspell";
+import { SPEC, type HolisticFrame } from "@/lib/preprocess";
 import { Recognizer, type Candidate } from "@/lib/recognizer";
-import { Segmenter } from "@/lib/segmenter";
+import { handState, Segmenter } from "@/lib/segmenter";
 import type { SignLang } from "@/lib/api";
 import type { Strings } from "@/lib/i18n";
 import { CameraIcon } from "./icons";
@@ -14,32 +15,44 @@ import { CameraIcon } from "./icons";
 type Props = {
   signLang: SignLang;
   leftHanded: boolean;
-  spelling: boolean;
   t: Strings;
   onSign: (candidates: Candidate[]) => void;
   onSpelled: (word: string) => void;
   onUtteranceEnd: () => void;
+  /** The latest caption of what the signer said, shown over the video for both people. */
+  caption?: { id: number; text: string } | null;
 };
 
 const HAND_EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11],
   [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
 
-export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign, onSpelled, onUtteranceEnd }: Props) {
+// A spelled word must have at least two letters read with this mean confidence; otherwise the
+// same stretch is treated as signs.
+const SPELL_MIN_CONFIDENCE = 0.45;
+
+const overlap = (frames: HolisticFrame[], set: ReadonlySet<HolisticFrame>) =>
+  frames.reduce((n, f) => n + (set.has(f) ? 1 : 0), 0) / Math.max(1, frames.length);
+
+export default function SignerCamera({ signLang, leftHanded, t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [on, setOn] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [live, setLive] = useState<Candidate[]>([]);
+  const [spelledNow, setSpelledNow] = useState<string | null>(null);
   const [signing, setSigning] = useState(false);
+  const [spellingNow, setSpellingNow] = useState(false);
   const [canSpell, setCanSpell] = useState(true);
   const landmarker = useRef<HolisticLandmarker | null>(null);
   const recognizer = useRef<Recognizer | null>(null);
   const segmenter = useRef(new Segmenter());
-  const spellBuffer = useRef<HolisticFrame[]>([]);
-  const spellRest = useRef(0);
+  const speller = useRef(new SpellDetector());
+  // Sign windows cut while a possible fingerspelling run was going on wait for its verdict.
+  const held = useRef<HolisticFrame[][]>([]);
+  const lastSpelled = useRef<ReadonlySet<HolisticFrame>>(new Set());
   // Keep the latest props in refs so the frame loop never restarts.
-  const latest = useRef({ leftHanded, spelling, onSign, onSpelled, onUtteranceEnd });
-  latest.current = { leftHanded, spelling, onSign, onSpelled, onUtteranceEnd };
+  const latest = useRef({ leftHanded, onSign, onSpelled, onUtteranceEnd });
+  latest.current = { leftHanded, onSign, onSpelled, onUtteranceEnd };
 
   useEffect(() => {
     let cancelled = false;
@@ -53,13 +66,15 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
       })
       .catch((e) => !cancelled && setStatus(`Recognition model failed to load: ${e instanceof Error ? e.message : e}`));
     segmenter.current.reset();
+    speller.current.reset();
+    held.current = [];
     return () => { cancelled = true; };
   }, [signLang, t.noModel]);
 
   async function start() {
     setStatus(t.loading);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 960, height: 720, facingMode: "user" }, audio: false });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: "user" }, audio: false });
       video.current!.srcObject = stream;
       await video.current!.play();
       landmarker.current ??= await createHolistic();
@@ -90,31 +105,41 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
     return () => cancelAnimationFrame(raf);
   }, [on]);
 
-  function handle(frame: HolisticFrame) {
-    const { leftHanded, spelling, onSign, onSpelled, onUtteranceEnd } = latest.current;
+  function classify(frames: HolisticFrame[]) {
+    const { leftHanded, onSign } = latest.current;
     const rec = recognizer.current;
-    if (spelling) {
-      // Collect until the hands rest for half a second, then decode the whole word.
-      const hands = [...SPEC.groups.left_hand, ...SPEC.groups.right_hand];
-      const visible = hands.some((p) => Number.isFinite(frame[SPEC.indices[p] * 3]));
-      // Once a word has started, keep every frame (as the training clips do): brief tracking gaps
-      // between letters carry timing. Trailing rest frames are cut before decoding.
-      if (visible) { spellBuffer.current.push(frame); spellRest.current = 0; }
-      else if (spellBuffer.current.length) { spellBuffer.current.push(frame); spellRest.current++; }
-      setSigning(visible);
-      const rest = spellRest.current, signed = spellBuffer.current.length - rest;
-      if (spellBuffer.current.length >= FS_MAX_FRAMES || rest > 15) {
-        const frames = spellBuffer.current.splice(0).slice(0, signed);
-        spellRest.current = 0;
-        if (signed > 8) rec?.spell(frames, leftHanded).then((w) => w.trim() && onSpelled(w.trim()));
+    if (rec?.canSign) rec.classify(frames, leftHanded).then((c) => { setLive(c); setSpelledNow(null); if (c.length) onSign(c); });
+  }
+
+  // One mode for both: a stretch where the hand holds still and only the fingers change is read
+  // as fingerspelling; everything else goes to the sign model.
+  function handle(frame: HolisticFrame) {
+    const { leftHanded, onSpelled, onUtteranceEnd } = latest.current;
+    const rec = recognizer.current;
+    if (rec?.canSpell) {
+      const { ended, spelled } = speller.current.push(frame, handState(frame, null).active);
+      if (ended) {
+        const waiting = held.current.splice(0);
+        if (spelled) {
+          lastSpelled.current = new Set(spelled.frames);
+          rec.spell(spelled.frames, leftHanded).then(({ word, confidence }) => {
+            if (word.length >= 2 && confidence >= SPELL_MIN_CONFIDENCE) {
+              setSpelledNow(word);
+              setLive([]);
+              onSpelled(word);
+            } else waiting.forEach(classify);
+          });
+        } else waiting.forEach(classify);
       }
-      return;
+      setSpellingNow(speller.current.spelling);
     }
     for (const ev of segmenter.current.push(frame)) {
       if (ev.kind === "utterance_end") onUtteranceEnd();
-      else if (rec?.canSign) rec.classify(ev.frames, leftHanded).then((c) => { setLive(c); if (c.length) onSign(c); });
+      else if (overlap(ev.frames, lastSpelled.current) > 0.5) continue; // part of a word already spelled
+      else if (speller.current.collecting && overlap(ev.frames, speller.current.current) > 0.5) held.current.push(ev.frames);
+      else classify(ev.frames);
     }
-    setSigning(segmenter.current.signing);
+    setSigning(segmenter.current.signing || speller.current.collecting);
   }
 
   function draw(frame: HolisticFrame) {
@@ -124,7 +149,7 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
     c.height = v.videoHeight;
     const ctx = c.getContext("2d")!;
     ctx.clearRect(0, 0, c.width, c.height);
-    const color = getComputedStyle(c).getPropertyValue("--signer").trim() || "#00796b";
+    const color = getComputedStyle(c).getPropertyValue("--signal").trim() || "#ff5a1f";
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 3;
@@ -142,15 +167,21 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
       <div className={`camera-frame ${signing ? "is-signing" : ""} ${on ? "is-on" : ""}`}>
         <video ref={video} playsInline muted className="mirrored" />
         <canvas ref={canvas} className="mirrored overlay" aria-hidden />
-        {on && <span className="live-pill" aria-hidden><span className="live-dot" />{spelling ? t.spellMode : t.signMode}</span>}
+        {on && <span className="live-pill" aria-hidden><span className="live-dot" />{spellingNow ? t.spellMode : t.signMode}</span>}
         {!on && (
           <div className="camera-empty">
             <span className="camera-empty-icon"><CameraIcon /></span>
             <p>{t.cameraOff}</p>
             <button className="button primary" onClick={start}>{t.startCamera}</button>
+            <p className="camera-hint">{t.frameHint}</p>
           </div>
         )}
-        {live.length > 0 && !spelling && (
+        {spelledNow && (
+          <ol className="candidates" aria-label="Last fingerspelled word">
+            <li><span className="gloss">{spelledNow.toUpperCase()}</span><span className="prob">{t.spellMode}</span></li>
+          </ol>
+        )}
+        {live.length > 0 && !spelledNow && (
           <ol className="candidates" aria-label="Top guesses for the last sign">
             {live.slice(0, 3).map(([g, p]) => (
               <li key={g}><span className="gloss">{g}</span><span className="prob">{Math.round(p * 100)}%</span></li>
@@ -158,8 +189,13 @@ export default function SignerCamera({ signLang, leftHanded, spelling, t, onSign
           </ol>
         )}
       </div>
+      {caption && (
+        <p className="cam-caption" aria-live="polite">
+          <span key={caption.id} className="caption-text">{caption.text}</span>
+        </p>
+      )}
       {status && <p className="status" role="status">{status}</p>}
-      {spelling && !canSpell && <p className="status" role="status">{t.noSpellModel}</p>}
+      {on && !canSpell && <p className="status muted" role="status">{t.noSpellModel}</p>}
     </div>
   );
 }

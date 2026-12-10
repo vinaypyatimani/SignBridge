@@ -82,3 +82,12 @@ export async function fetchModes(): Promise<{ id: string; title: Record<SpokenLa
   const r = await fetch(`${API_URL}/api/modes`);
   return r.ok ? r.json() : [];
 }
+
+/** Every gloss the setting's phrase pack uses in this sign language (e.g. the medical vocabulary),
+ *  upper-cased. Empty when the pack is unknown or the server is unreachable. */
+export async function fetchModeVocabulary(mode: string, signLang: SignLang): Promise<Set<string>> {
+  const r = await fetch(`${API_URL}/api/modes/${encodeURIComponent(mode)}/phrases`);
+  if (!r.ok) return new Set();
+  const phrases = (await r.json()) as { gloss: Partial<Record<SignLang, string[]>> }[];
+  return new Set(phrases.flatMap((p) => p.gloss?.[signLang] ?? []).map((g) => g.toUpperCase()));
+}

@@ -15,6 +15,8 @@ import { CameraIcon } from "./icons";
 type Props = {
   signLang: SignLang;
   leftHanded: boolean;
+  /** When set (a setting such as Medical appointment), only these signs can be predicted. */
+  vocabulary?: ReadonlySet<string> | null;
   t: Strings;
   onSign: (candidates: Candidate[]) => void;
   onSpelled: (word: string) => void;
@@ -33,7 +35,7 @@ const SPELL_MIN_CONFIDENCE = 0.45;
 const overlap = (frames: HolisticFrame[], set: ReadonlySet<HolisticFrame>) =>
   frames.reduce((n, f) => n + (set.has(f) ? 1 : 0), 0) / Math.max(1, frames.length);
 
-export default function SignerCamera({ signLang, leftHanded, t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
+export default function SignerCamera({ signLang, leftHanded, vocabulary, t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [on, setOn] = useState(false);
@@ -51,8 +53,10 @@ export default function SignerCamera({ signLang, leftHanded, t, onSign, onSpelle
   const held = useRef<HolisticFrame[][]>([]);
   const lastSpelled = useRef<ReadonlySet<HolisticFrame>>(new Set());
   // Keep the latest props in refs so the frame loop never restarts.
-  const latest = useRef({ leftHanded, onSign, onSpelled, onUtteranceEnd });
-  latest.current = { leftHanded, onSign, onSpelled, onUtteranceEnd };
+  const latest = useRef({ leftHanded, vocabulary, onSign, onSpelled, onUtteranceEnd });
+  latest.current = { leftHanded, vocabulary, onSign, onSpelled, onUtteranceEnd };
+  const [ready, setReady] = useState<Recognizer | null>(null);
+  const focused = ready && vocabulary?.size ? ready.known(vocabulary) : 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -61,6 +65,7 @@ export default function SignerCamera({ signLang, leftHanded, t, onSign, onSpelle
       .then((r) => {
         if (cancelled) return;
         recognizer.current = r;
+        setReady(r);
         setCanSpell(r.canSpell);
         setStatus(r.canSign ? null : t.noModel);
       })
@@ -106,9 +111,9 @@ export default function SignerCamera({ signLang, leftHanded, t, onSign, onSpelle
   }, [on]);
 
   function classify(frames: HolisticFrame[]) {
-    const { leftHanded, onSign } = latest.current;
+    const { leftHanded, vocabulary, onSign } = latest.current;
     const rec = recognizer.current;
-    if (rec?.canSign) rec.classify(frames, leftHanded).then((c) => { setLive(c); setSpelledNow(null); if (c.length) onSign(c); });
+    if (rec?.canSign) rec.classify(frames, leftHanded, 5, vocabulary).then((c) => { setLive(c); setSpelledNow(null); if (c.length) onSign(c); });
   }
 
   // One mode for both: a stretch where the hand holds still and only the fingers change is read
@@ -196,6 +201,7 @@ export default function SignerCamera({ signLang, leftHanded, t, onSign, onSpelle
       )}
       {status && <p className="status" role="status">{status}</p>}
       {on && !canSpell && <p className="status muted" role="status">{t.noSpellModel}</p>}
+      {focused > 0 && <p className="status muted">{t.focusedVocab.replace("{n}", String(focused))}</p>}
     </div>
   );
 }

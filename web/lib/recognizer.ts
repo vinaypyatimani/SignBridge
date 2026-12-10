@@ -19,6 +19,16 @@ async function loadJson<T>(url: string): Promise<T | null> {
   return r.ok ? ((await r.json()) as T) : null;
 }
 
+/** Keep only candidates in `vocabulary` and rescale them to sum to 1. With no vocabulary, or
+ *  one that shares no sign with the model, everything is kept. */
+export function restrict(all: Candidate[], vocabulary?: ReadonlySet<string> | null): Candidate[] {
+  if (!vocabulary?.size) return all;
+  const kept = all.filter(([g]) => vocabulary.has(g.toUpperCase()));
+  if (!kept.length) return all;
+  const total = kept.reduce((s, [, p]) => s + p, 0) || 1;
+  return kept.map(([g, p]) => [g, p / total]);
+}
+
 export class Recognizer {
   private constructor(
     readonly lang: string,
@@ -59,11 +69,18 @@ export class Recognizer {
     return out[session.outputNames[0]].data as Float32Array;
   }
 
-  /** Top-k glosses for one sign window. */
-  async classify(frames: HolisticFrame[], leftHanded: boolean, k = 5): Promise<Candidate[]> {
+  /** How many of this model's signs are in `vocabulary`. */
+  known(vocabulary: ReadonlySet<string>) {
+    return this.labels.filter((l) => vocabulary.has(l.toUpperCase())).length;
+  }
+
+  /** Top-k glosses for one sign window. With `vocabulary` (e.g. the medical phrase glosses), only
+   *  those signs can be predicted, renormalized among themselves. */
+  async classify(frames: HolisticFrame[], leftHanded: boolean, k = 5,
+                 vocabulary?: ReadonlySet<string> | null): Promise<Candidate[]> {
     if (!this.signs) return [];
     const probs = await this.run(this.signs, frames, MAX_FRAMES, leftHanded, true);
-    return Array.from(probs, (p, i) => [this.labels[i], p] as Candidate)
+    return restrict(Array.from(probs, (p, i) => [this.labels[i], p] as Candidate), vocabulary)
       .sort((a, b) => b[1] - a[1])
       .slice(0, k);
   }

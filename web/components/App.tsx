@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Conversation, fetchModes, type Caption, type ServerMessage, type SignLang,
+import { Conversation, fetchModes, fetchModeVocabulary, type Caption, type ServerMessage, type SignLang,
   type SignSequence, type SpokenLang } from "@/lib/api";
 import { BCP47, SIGN_NAMES, SIGN_TO_WRITTEN, SPOKEN_NAMES, strings } from "@/lib/i18n";
 import type { Candidate } from "@/lib/recognizer";
@@ -26,6 +26,17 @@ export default function App() {
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
+  // In a setting (e.g. Medical appointment) the recognizer only predicts signs its phrases use.
+  const [vocabulary, setVocabulary] = useState<ReadonlySet<string> | null>(null);
+
+  useEffect(() => {
+    if (!mode) { setVocabulary(null); return; }
+    let cancelled = false;
+    fetchModeVocabulary(mode, signLang)
+      .then((v) => !cancelled && setVocabulary(v))
+      .catch(() => !cancelled && setVocabulary(null));
+    return () => { cancelled = true; };
+  }, [mode, signLang]);
 
   const conv = useRef<Conversation | null>(null);
   const lastSent = useRef<Candidate[][]>([]);
@@ -157,7 +168,7 @@ export default function App() {
             </div>
           </div>
 
-          <SignerCamera signLang={signLang} leftHanded={leftHanded} t={tSigner}
+          <SignerCamera signLang={signLang} leftHanded={leftHanded} vocabulary={vocabulary} t={tSigner}
             caption={lastSignerTurn ? { id: lastSignerTurn.id, text: lastSignerTurn.text } : null}
             onSign={(c) => setPending((p) => [...p, c])}
             onSpelled={(w) => setPending((p) => [...p, [[`FS:${w}`, 1]]])}

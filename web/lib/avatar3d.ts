@@ -47,6 +47,7 @@ const ARMS = [
 ];
 
 const BODY_FRONT = 5; // cm in front of the spine where wrist depth is measured from
+const FRIENDLY_SMILE = 0.38; // resting smile weight (0 neutral, ~0.6 broad grin)
 const FOV = 26;
 
 const v3 = (a: V3) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -334,11 +335,15 @@ export class Avatar3D {
     const phase = now % 4300;
     const blink = m && phase < 160 ? Math.sin((phase / 160) * Math.PI) : 0;
     const up = smooth(face.brows), down = smooth(-face.brows);
+    // A friendly resting face: a soft smile with a hint of cheek raise ("smiling eyes"). It eases
+    // off for furrowed brows (wh-questions) and while the mouth is open, so grammar still reads.
+    const warm = FRIENDLY_SMILE * (1 - 0.7 * down) * (1 - 0.5 * face.mouth);
     this.setMorphs({
       blinkL: blink, blinkR: blink,
       browInnerUp: up * 0.9, browOuterUpL: up * 0.7, browOuterUpR: up * 0.7,
-      browDownL: down * 0.8, browDownR: down * 0.8, squintL: down * 0.3, squintR: down * 0.3,
-      jawOpen: face.mouth * 0.45, smileL: 0.12, smileR: 0.12,
+      browDownL: down * 0.8, browDownR: down * 0.8,
+      squintL: down * 0.3 + warm * 0.3, squintR: down * 0.3 + warm * 0.3,
+      jawOpen: face.mouth * 0.45, smileL: warm, smileR: warm * 0.94, // a touch of asymmetry looks less posed
     });
 
     this.renderer.render(this.scene, this.camera);

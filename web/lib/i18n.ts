@@ -24,7 +24,7 @@ const T = {
     notInterpreter: "Communication aid, not a qualified interpreter.",
     offline: "Not connected to the server. Retrying…",
     notInLibrary: "Shown as text: no verified sign yet for",
-    leftHanded: "Left-handed", flip: "Turn speaker side",
+    leftHanded: "Left-handed", blurBackground: "Blur background", flip: "Turn speaker side",
   },
   de: {
     signer: "Gebärdende Person", speaker: "Sprechende Person",
@@ -42,7 +42,7 @@ const T = {
     notInterpreter: "Kommunikationshilfe, kein qualifizierter Dolmetschdienst.",
     offline: "Keine Verbindung zum Server. Neuer Versuch…",
     notInLibrary: "Als Text gezeigt, noch keine geprüfte Gebärde für",
-    leftHanded: "Linkshändig", flip: "Sprecherseite drehen",
+    leftHanded: "Linkshändig", blurBackground: "Hintergrund unscharf", flip: "Sprecherseite drehen",
   },
   es: {
     signer: "Persona signante", speaker: "Persona oyente",
@@ -60,7 +60,7 @@ const T = {
     notInterpreter: "Ayuda a la comunicación, no un intérprete cualificado.",
     offline: "Sin conexión con el servidor. Reintentando…",
     notInLibrary: "Se muestra como texto, aún sin signo verificado para",
-    leftHanded: "Zurdo", flip: "Girar lado oyente",
+    leftHanded: "Zurdo", blurBackground: "Desenfocar fondo", flip: "Girar lado oyente",
   },
 } as const;
 

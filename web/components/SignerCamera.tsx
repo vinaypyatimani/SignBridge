@@ -3,6 +3,7 @@
 // Video never leaves this component: only candidate glosses are passed up.
 import { useEffect, useRef, useState } from "react";
 import type { HolisticLandmarker } from "@mediapipe/tasks-vision";
+import { BackgroundBlur } from "@/lib/backgroundBlur";
 import { createHolistic, detect } from "@/lib/holistic";
 import { SpellDetector } from "@/lib/fingerspell";
 import { SPEC, type HolisticFrame } from "@/lib/preprocess";
@@ -15,6 +16,8 @@ import { CameraIcon } from "./icons";
 type Props = {
   signLang: SignLang;
   leftHanded: boolean;
+  /** Blur the room behind the signer in the preview (recognition still sees the original). */
+  blurBackground: boolean;
   /** When set (a setting such as Medical appointment), only these signs can be predicted. */
   vocabulary?: ReadonlySet<string> | null;
   t: Strings;
@@ -35,9 +38,13 @@ const SPELL_MIN_CONFIDENCE = 0.45;
 const overlap = (frames: HolisticFrame[], set: ReadonlySet<HolisticFrame>) =>
   frames.reduce((n, f) => n + (set.has(f) ? 1 : 0), 0) / Math.max(1, frames.length);
 
-export default function SignerCamera({ signLang, leftHanded, vocabulary, t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
+export default function SignerCamera({ signLang, leftHanded, blurBackground, vocabulary, t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const preview = useRef<HTMLCanvasElement>(null);
+  const blur = useRef<BackgroundBlur | null>(null);
+  const blurOn = useRef(blurBackground);
+  blurOn.current = blurBackground;
   const [on, setOn] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [live, setLive] = useState<Candidate[]>([]);
@@ -101,10 +108,14 @@ export default function SignerCamera({ signLang, leftHanded, vocabulary, t, onSi
       const ts = performance.now();
       if (ts - lastTs < 30) return; // ~30 fps, matching the training data
       lastTs = ts;
-      const frame = detect(lm, v, ts);
-      if (!frame) return;
-      draw(frame);
-      handle(frame);
+      const result = detect(lm, v, ts, blurOn.current);
+      if (blurOn.current && preview.current) {
+        blur.current ??= new BackgroundBlur();
+        blur.current.paint(preview.current, v, result?.mask);
+      }
+      if (!result) return;
+      draw(result.frame);
+      handle(result.frame);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -170,7 +181,8 @@ export default function SignerCamera({ signLang, leftHanded, vocabulary, t, onSi
   return (
     <div className="camera">
       <div className={`camera-frame ${signing ? "is-signing" : ""} ${on ? "is-on" : ""}`}>
-        <video ref={video} playsInline muted className="mirrored" />
+        <video ref={video} playsInline muted className={`mirrored ${blurBackground ? "is-hidden" : ""}`} />
+        {blurBackground && <canvas ref={preview} className="mirrored" aria-hidden />}
         <canvas ref={canvas} className="mirrored overlay" aria-hidden />
         {on && <span className="live-pill" aria-hidden><span className="live-dot" />{spellingNow ? t.spellMode : t.signMode}</span>}
         {!on && (
@@ -188,7 +200,7 @@ export default function SignerCamera({ signLang, leftHanded, vocabulary, t, onSi
         )}
         {live.length > 0 && !spelledNow && (
           <ol className="candidates" aria-label="Top guesses for the last sign">
-            {live.slice(0, 3).map(([g, p]) => (
+            {live.map(([g, p]) => (
               <li key={g}><span className="gloss">{g}</span><span className="prob">{Math.round(p * 100)}%</span></li>
             ))}
           </ol>

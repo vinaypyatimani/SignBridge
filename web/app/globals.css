@@ -162,8 +162,12 @@ h1, h2, p { margin: 0; }
 .live-dot { width: 8px; height: 8px; background: #8a8a8a; transition: background-color 0.2s; }
 .is-signing .live-dot { background: var(--signal); }
 
-.candidates { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.candidates li { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 12px; font-size: 0.9375rem; opacity: 0.85; }
+.candidates { position: absolute; top: 12px; right: 12px; max-width: calc(100% - 150px); max-height: calc(100% - 24px); overflow-y: auto;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.candidates li { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 12px; font-size: 0.9375rem; opacity: 0.85;
+  max-width: 100%; overflow-wrap: anywhere; }
+.candidates li:nth-child(n + 4) { font-size: 0.8125rem; opacity: 0.7; }
+.camera-frame video.is-hidden { visibility: hidden; }
 .candidates li:first-child { opacity: 1; font-weight: 700; background: #fff; color: #0a0a0a; }
 .prob { font-size: 0.75rem; font-weight: 400; opacity: 0.7; font-variant-numeric: tabular-nums; }
 .status { font-size: 0.875rem; color: var(--muted); }
@@ -215,6 +219,10 @@ h1, h2, p { margin: 0; }
   .app { height: 100vh; min-height: 640px; }
   .stage { min-height: 0; }
   .panel { min-height: 0; }
+  /* The camera gives up height first; if the suggestions still do not fit, the panel scrolls
+     instead of pushing them off screen. */
+  .panel.signer { overflow-y: auto; overscroll-behavior: contain; }
+  .panel.signer .camera-frame { min-height: 240px; }
   .speaker .player-stage { height: clamp(240px, 40vh, 460px); }
   .transcript { flex: 1; min-height: 48px; max-height: none; }
 }

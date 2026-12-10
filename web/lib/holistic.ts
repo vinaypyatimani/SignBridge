@@ -2,6 +2,7 @@
 // Frames go to the landmarker unmirrored; only the preview is mirrored, so
 // "left hand" means the signer's left hand, as in the training data.
 import type { HolisticLandmarker, HolisticLandmarkerResult, NormalizedLandmark } from "@mediapipe/tasks-vision";
+import { maskToImage } from "./backgroundBlur";
 import { N_HOLISTIC, SPEC, type HolisticFrame } from "./preprocess";
 
 const WASM = "/mediapipe/wasm"; // copied from node_modules by scripts/sync-shared.mjs
@@ -10,7 +11,8 @@ const MODEL = "/mediapipe/holistic_landmarker.task";
 export async function createHolistic(): Promise<HolisticLandmarker> {
   const { FilesetResolver, HolisticLandmarker } = await import("@mediapipe/tasks-vision");
   const fileset = await FilesetResolver.forVisionTasks(WASM);
-  const opts = { baseOptions: { modelAssetPath: MODEL, delegate: "GPU" as "GPU" | "CPU" }, runningMode: "VIDEO" as const };
+  const opts = { baseOptions: { modelAssetPath: MODEL, delegate: "GPU" as "GPU" | "CPU" }, runningMode: "VIDEO" as const,
+    outputPoseSegmentationMasks: true }; // person mask for the background blur
   try {
     return await HolisticLandmarker.createFromOptions(fileset, opts);
   } catch {
@@ -37,8 +39,14 @@ export function toFrame(r: HolisticLandmarkerResult): HolisticFrame {
   return out;
 }
 
-export function detect(lm: HolisticLandmarker, video: HTMLVideoElement, ts: number): HolisticFrame | null {
-  let frame: HolisticFrame | null = null;
-  lm.detectForVideo(video, ts, (r) => { frame = toFrame(r); });
-  return frame;
+/** Landmarks for one video frame, plus the person mask when `withMask` (for the background blur). */
+export function detect(lm: HolisticLandmarker, video: HTMLVideoElement, ts: number, withMask = false):
+    { frame: HolisticFrame; mask: ImageData | null } | null {
+  let out: { frame: HolisticFrame; mask: ImageData | null } | null = null;
+  lm.detectForVideo(video, ts, (r) => {
+    // The mask is only valid inside this callback, so it is copied here.
+    const m = withMask ? r.poseSegmentationMasks?.[0] : undefined;
+    out = { frame: toFrame(r), mask: m ? maskToImage(m) : null };
+  });
+  return out;
 }

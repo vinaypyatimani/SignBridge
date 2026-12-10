@@ -16,6 +16,7 @@ export default function App() {
   const [mode, setMode] = useState<string>("");
   const [modes, setModes] = useState<{ id: string; title: Record<SpokenLang, string> }[]>([]);
   const [leftHanded, setLeftHanded] = useState(false);
+  const [blurBackground, setBlurBackground] = useState(true);
   const [flipped, setFlipped] = useState(false);
   const [readAloud, setReadAloud] = useState(true);
   const [online, setOnline] = useState(false);
@@ -39,6 +40,9 @@ export default function App() {
   }, [mode, signLang]);
 
   const conv = useRef<Conversation | null>(null);
+  const confirmBox = useRef<HTMLDivElement>(null);
+  // Suggestions appear under the camera: bring them into view so they are never off screen.
+  useEffect(() => { confirmBox.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [confirm]);
   const lastSent = useRef<Candidate[][]>([]);
   const settings = { signLang, spokenLang, mode: mode || null };
   const settingsRef = useRef(settings);
@@ -165,10 +169,14 @@ export default function App() {
                 <input type="checkbox" role="switch" checked={leftHanded} onChange={(e) => setLeftHanded(e.target.checked)} />
                 <span>{tSigner.leftHanded}</span>
               </label>
+              <label className="switch">
+                <input type="checkbox" role="switch" checked={blurBackground} onChange={(e) => setBlurBackground(e.target.checked)} />
+                <span>{tSigner.blurBackground}</span>
+              </label>
             </div>
           </div>
 
-          <SignerCamera signLang={signLang} leftHanded={leftHanded} vocabulary={vocabulary} t={tSigner}
+          <SignerCamera signLang={signLang} leftHanded={leftHanded} blurBackground={blurBackground} vocabulary={vocabulary} t={tSigner}
             caption={lastSignerTurn ? { id: lastSignerTurn.id, text: lastSignerTurn.text } : null}
             onSign={(c) => setPending((p) => [...p, c])}
             onSpelled={(w) => setPending((p) => [...p, [[`FS:${w}`, 1]]])}
@@ -183,7 +191,7 @@ export default function App() {
           )}
 
           {confirm?.confirm && (
-            <div className="confirm" role="alertdialog" aria-label={tSigner.didYouMean}>
+            <div ref={confirmBox} className="confirm" role="alertdialog" aria-label={tSigner.didYouMean}>
               <p className="eyebrow attention">{tSigner.didYouMean}</p>
               {confirm.confirm.uncertain_signs.map((u) => (
                 <div key={u.index} className="confirm-row">

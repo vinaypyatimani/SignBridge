@@ -197,7 +197,7 @@ export default function App() {
                 <input type="checkbox" role="switch" checked={blurBackground} onChange={(e) => setBlurBackground(e.target.checked)} />
                 <span>{tSigner.blurBackground}</span>
               </label>
-              <button className="button small" aria-pressed={showMySigns} onClick={() => setShowMySigns((v) => !v)}>
+              <button className="button small" aria-pressed={showMySigns} onClick={() => { setShowMySigns((v) => !v); setConfirm(null); }}>
                 {showMySigns ? tSigner.mySigns : tSigner.addSign}{mySigns.length > 0 && ` (${mySigns.length})`}
               </button>
             </div>
@@ -216,7 +216,7 @@ export default function App() {
               onClose={() => setShowMySigns(false)} />
           )}
 
-          {pending.length > 0 && (
+          {pending.length > 0 && !showMySigns && (
             <div className="pending">
               <span className="eyebrow">{tSigner.youSigned}</span>
               <span className="gloss-line">{pending.map((c) => c[0][0]).join(" ")}</span>
@@ -224,9 +224,13 @@ export default function App() {
             </div>
           )}
 
-          {confirm?.confirm && (
+          {confirm?.confirm && !showMySigns && (
             <div ref={confirmBox} className="confirm" role="alertdialog" aria-label={tSigner.didYouMean}>
-              <p className="eyebrow attention">{tSigner.didYouMean}</p>
+              <div className="confirm-head">
+                <p className="eyebrow attention">{tSigner.didYouMean}</p>
+                <button className="icon-button" aria-label={tSigner.close} title={tSigner.close}
+                  onClick={() => setConfirm(null)}><CloseIcon /></button>
+              </div>
               {confirm.confirm.uncertain_signs.map((u) => (
                 <div key={u.index} className="confirm-row">
                   {u.options.map((g) => <button key={g} className="chip" onClick={() => chooseOption(u.index, g)}>{g}</button>)}

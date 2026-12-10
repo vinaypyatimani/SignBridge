@@ -176,6 +176,8 @@ h1, h2, p { margin: 0; }
 .gloss-line { flex: 1; min-width: 0; font-weight: 700; letter-spacing: 0.04em; }
 
 .confirm { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--attention-tint); border-left: 3px solid var(--attention); }
+.confirm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -8px -4px 0; }
+.confirm-head .eyebrow { margin: 0; }
 .confirm-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .confirm-sentence { text-align: left; border: 1.5px solid transparent; background: var(--surface); padding: 9px 14px; transition: border-color 0.15s; }
 .confirm-sentence:hover { border-color: var(--attention); }

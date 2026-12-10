@@ -31,6 +31,8 @@ const HAND_POINTS = [...LEFT, ...RIGHT];
 const MISSING = 0.6;     // cost when a hand is present in one movement and absent in the other
 const MIN_SPREAD = 0.12; // a floor, so three near-identical takes do not make matching too strict
 const BAND = 6;          // DTW window, in frames
+const MATCH_Z = 2;       // how many "spreads" from the nearest take still count as the sign
+const MATCH_MAX = 0.3;   // absolute cap (shoulder widths), so loose takes cannot match everything
 
 export function cleanGloss(s: string) {
   return s.toUpperCase().trim().replace(/\s+/g, "-").replace(/[^A-Z0-9ÄÖÜÑÁÉÍÓÚ_-]/g, "").slice(0, 40);
@@ -129,7 +131,7 @@ export function medianMovement(takes: Movement[]): Movement {
 }
 
 /** Personal signs that match a sign window, with a score in 0..1. A match must be within
- *  2.5x the spread of the signer's own takes. */
+ *  MATCH_Z times the spread of the signer's own takes, and never further than MATCH_MAX. */
 export function matchCustom(frames: HolisticFrame[], signs: CustomSign[]): Candidate[] {
   const recorded = signs.filter((s) => s.takes.length);
   if (!recorded.length) return [];
@@ -140,7 +142,7 @@ export function matchCustom(frames: HolisticFrame[], signs: CustomSign[]): Candi
   for (const s of recorded) {
     const d = Math.min(...s.takes.map((t) => dtw(q, t)));
     const z = d / s.spread;
-    if (z < 2.5) out.push([s.gloss, Math.exp(-0.5 * z * z)]);
+    if (z < MATCH_Z && d < MATCH_MAX) out.push([s.gloss, Math.exp(-0.5 * z * z)]);
   }
   return out.sort((a, b) => b[1] - a[1]);
 }

@@ -91,7 +91,9 @@ export class Segmenter {
       || len >= this.maxFrames;
     if (ended) {
       const frames = this.restRun ? this.current.slice(0, len - this.restRun) : this.current;
-      if (frames.length >= c.minSignFrames) events.push({ kind: "sign", frames });
+      // A sign moves. Hands that only rest in view (on a desk, in the lap above the hip line when
+      // the hips are out of frame) would otherwise be read as signs such as HUNGRY.
+      if (frames.length >= c.minSignFrames && this.moved) events.push({ kind: "sign", frames });
       this.current = null;
       this.activeRun = 0;
       this.sinceSign = 0;

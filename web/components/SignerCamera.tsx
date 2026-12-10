@@ -40,6 +40,8 @@ const HAND_EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 
 // A spelled word must have at least two letters read with this mean confidence; otherwise the
 // same stretch is treated as signs.
 const SPELL_MIN_CONFIDENCE = 0.45;
+// A sign window joins the sentence only when its best guess reaches this probability.
+const MIN_SIGN_CONFIDENCE = 0.35;
 
 const overlap = (frames: HolisticFrame[], set: ReadonlySet<HolisticFrame>) =>
   frames.reduce((n, f) => n + (set.has(f) ? 1 : 0), 0) / Math.max(1, frames.length);
@@ -139,7 +141,9 @@ export default function SignerCamera({ signLang, leftHanded, blurBackground, voc
       const c = mergeCandidates(m, mine);
       setLive(c);
       setSpelledNow(null);
-      if (c.length) onSign(c);
+      // Guesses shown, but only a confident one joins the sentence: a stray movement (scratching,
+      // reaching for the mouse) otherwise becomes a sign the language model writes a sentence from.
+      if (c.length && c[0][1] >= MIN_SIGN_CONFIDENCE) onSign(c);
     });
   }
 

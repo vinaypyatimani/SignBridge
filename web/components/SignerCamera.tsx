@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { HolisticLandmarker } from "@mediapipe/tasks-vision";
 import { BackgroundBlur } from "@/lib/backgroundBlur";
+import { matchCustom, mergeCandidates, type CustomSign } from "@/lib/customSigns";
 import { createHolistic, detect } from "@/lib/holistic";
 import { SpellDetector } from "@/lib/fingerspell";
 import { SPEC, type HolisticFrame } from "@/lib/preprocess";
@@ -20,6 +21,11 @@ type Props = {
   blurBackground: boolean;
   /** When set (a setting such as Medical appointment), only these signs can be predicted. */
   vocabulary?: ReadonlySet<string> | null;
+  /** The signer's own recorded signs, matched alongside the model. */
+  mySigns: CustomSign[];
+  /** While set, each sign window is handed here (recording a new sign) instead of recognized. */
+  onTake?: ((frames: HolisticFrame[]) => void) | null;
+  onCameraOn?: (on: boolean) => void;
   t: Strings;
   onSign: (candidates: Candidate[]) => void;
   onSpelled: (word: string) => void;
@@ -38,7 +44,8 @@ const SPELL_MIN_CONFIDENCE = 0.45;
 const overlap = (frames: HolisticFrame[], set: ReadonlySet<HolisticFrame>) =>
   frames.reduce((n, f) => n + (set.has(f) ? 1 : 0), 0) / Math.max(1, frames.length);
 
-export default function SignerCamera({ signLang, leftHanded, blurBackground, vocabulary, t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
+export default function SignerCamera({ signLang, leftHanded, blurBackground, vocabulary, mySigns, onTake, onCameraOn,
+  t, onSign, onSpelled, onUtteranceEnd, caption }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
@@ -60,8 +67,9 @@ export default function SignerCamera({ signLang, leftHanded, blurBackground, voc
   const held = useRef<HolisticFrame[][]>([]);
   const lastSpelled = useRef<ReadonlySet<HolisticFrame>>(new Set());
   // Keep the latest props in refs so the frame loop never restarts.
-  const latest = useRef({ leftHanded, vocabulary, onSign, onSpelled, onUtteranceEnd });
-  latest.current = { leftHanded, vocabulary, onSign, onSpelled, onUtteranceEnd };
+  const latest = useRef({ leftHanded, vocabulary, mySigns, onTake, onSign, onSpelled, onUtteranceEnd });
+  latest.current = { leftHanded, vocabulary, mySigns, onTake, onSign, onSpelled, onUtteranceEnd };
+  useEffect(() => { onCameraOn?.(on); }, [on, onCameraOn]);
   const [ready, setReady] = useState<Recognizer | null>(null);
   const focused = ready && vocabulary?.size ? ready.known(vocabulary) : 0;
 
@@ -122,9 +130,17 @@ export default function SignerCamera({ signLang, leftHanded, blurBackground, voc
   }, [on]);
 
   function classify(frames: HolisticFrame[]) {
-    const { leftHanded, vocabulary, onSign } = latest.current;
+    const { leftHanded, vocabulary, mySigns, onTake, onSign } = latest.current;
+    if (onTake) { onTake(frames); return; } // recording a personal sign
     const rec = recognizer.current;
-    if (rec?.canSign) rec.classify(frames, leftHanded, 5, vocabulary).then((c) => { setLive(c); setSpelledNow(null); if (c.length) onSign(c); });
+    const mine = matchCustom(frames, mySigns); // personal signs are never filtered by the setting
+    const model = rec?.canSign ? rec.classify(frames, leftHanded, 5, vocabulary) : Promise.resolve([]);
+    model.then((m) => {
+      const c = mergeCandidates(m, mine);
+      setLive(c);
+      setSpelledNow(null);
+      if (c.length) onSign(c);
+    });
   }
 
   // One mode for both: a stretch where the hand holds still and only the fingers change is read
@@ -132,7 +148,7 @@ export default function SignerCamera({ signLang, leftHanded, blurBackground, voc
   function handle(frame: HolisticFrame) {
     const { leftHanded, onSpelled, onUtteranceEnd } = latest.current;
     const rec = recognizer.current;
-    if (rec?.canSpell) {
+    if (rec?.canSpell && !latest.current.onTake) { // while recording, every movement is the new sign
       const { ended, spelled } = speller.current.push(frame, handState(frame, null).active);
       if (ended) {
         const waiting = held.current.splice(0);
@@ -180,11 +196,11 @@ export default function SignerCamera({ signLang, leftHanded, blurBackground, voc
 
   return (
     <div className="camera">
-      <div className={`camera-frame ${signing ? "is-signing" : ""} ${on ? "is-on" : ""}`}>
+      <div className={`camera-frame ${signing ? "is-signing" : ""} ${on ? "is-on" : ""} ${onTake ? "is-recording" : ""}`}>
         <video ref={video} playsInline muted className={`mirrored ${blurBackground ? "is-hidden" : ""}`} />
         {blurBackground && <canvas ref={preview} className="mirrored" aria-hidden />}
         <canvas ref={canvas} className="mirrored overlay" aria-hidden />
-        {on && <span className="live-pill" aria-hidden><span className="live-dot" />{spellingNow ? t.spellMode : t.signMode}</span>}
+        {on && <span className="live-pill" aria-hidden><span className="live-dot" />{onTake ? t.recordingPill : spellingNow ? t.spellMode : t.signMode}</span>}
         {!on && (
           <div className="camera-empty">
             <span className="camera-empty-icon"><CameraIcon /></span>

@@ -20,6 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from .config import Settings
 from .context import ContextPacks
 from .converter import Converter
+from .dictionary import meanings, parse_entries
 from .languages import SIGN_LANGUAGES, check
 from .sign_library import Libraries
 
@@ -29,6 +30,7 @@ class State(TypedDict, total=False):
     sign_lang: str
     spoken_lang: str
     mode: str | None
+    session: str
     candidates: list[list[list]]   # per sign: [[gloss, prob], ...]
     text: str
     context_ids: list[str]
@@ -40,6 +42,8 @@ class SignAgent:
     def __init__(self, settings: Settings, converter: Converter, packs: ContextPacks, libraries: Libraries):
         self.settings, self.converter, self.packs, self.libs = settings, converter, packs, libraries
         self._phrases = {(m, p.id): p for m, pack in packs.packs.items() for p in pack.phrases}
+        # Personal dictionaries ("My signs"): session -> sign language -> gloss -> entry.
+        self.dictionaries: dict[str, dict[str, dict[str, dict]]] = {}
 
         @tool
         def phrase_search(query: str, mode: str) -> list[str]:
@@ -80,10 +84,23 @@ class SignAgent:
             ids = self.phrase_search.invoke({"query": state["text"], "mode": pack.mode})
         return {"context_ids": ids}
 
+    def _dictionary(self, state: State) -> dict[str, dict]:
+        return self.dictionaries.get(state.get("session", ""), {}).get(state["sign_lang"], {})
+
     def sign_to_text(self, state: State) -> dict:
         cands = [[(g, float(p)) for g, p in c] for c in state["candidates"]]
+        pack = self.packs.get(state.get("mode"))
+        if pack and pack.closed:  # demo: the closest scripted sentence, no free text
+            best = pack.best_by_signs(cands, state["sign_lang"])
+            if best:
+                text = best.text[state["spoken_lang"]]
+                short = SIGN_LANGUAGES[state["sign_lang"]]["short"]
+                return {"result": {"type": "caption", "text": text, "glosses": best.gloss[state["sign_lang"]],
+                                   "confidence": 0.95, "confirm": None},
+                        "history": [f"Signer ({short}): {text}"]}
         res = self.converter.sign_to_text(state["sign_lang"], state["spoken_lang"], cands,
-                                          self._context(state), state.get("history", []))
+                                          self._context(state), state.get("history", []),
+                                          dictionary=meanings(self._dictionary(state)) or None)
         low = [i for i, c in enumerate(cands) if not c or c[0][1] < self.settings.confirm_threshold]
         confirm = None
         if low or res.confidence < 0.6:
@@ -99,10 +116,15 @@ class SignAgent:
     def text_to_sign(self, state: State) -> dict:
         lib = self.libs[state["sign_lang"]]
         pack = self.packs.get(state.get("mode"))
-        vocab = sorted(set(lib.glosses))
+        mine = self._dictionary(state)
+        recorded = {g: e["frames"] for g, e in mine.items() if e["frames"]}
+        vocab = sorted(set(lib.glosses) | set(recorded))
         res = self.converter.text_to_sign(state["sign_lang"], state["spoken_lang"], state["text"], vocab,
-                                          self._context(state), state.get("history", []))
-        items = [self.sign_library_lookup.invoke({"gloss": g, "sign_lang": state["sign_lang"]})
+                                          self._context(state), state.get("history", []),
+                                          dictionary=meanings(mine) or None)
+        # The signer's own recordings come first: they are how this signer signs the word.
+        items = [{"type": "sign", "gloss": g, "frames": recorded[g]} if g in recorded else
+                 self.sign_library_lookup.invoke({"gloss": g, "sign_lang": state["sign_lang"]})
                  for g in res.glosses]
         missing = [i["gloss"] for i in items if i["type"] != "sign" and not i["gloss"].startswith("FS:")]
         result = {"type": "sign_sequence", "text": state["text"], "simplified": res.simplified,
@@ -126,8 +148,16 @@ class SignAgent:
     def run(self, session_id: str, **inputs) -> dict:
         check(inputs["sign_lang"], inputs["spoken_lang"])
         cfg = {"configurable": {"thread_id": session_id}, "run_name": inputs["direction"]}
-        out = self.graph.invoke(inputs, cfg)
+        out = self.graph.invoke({**inputs, "session": session_id}, cfg)
         return out["result"]
+
+    def set_dictionary(self, session_id: str, sign_lang: str, entries) -> int:
+        """Replace the session's personal dictionary for one sign language. Returns its size."""
+        if sign_lang not in SIGN_LANGUAGES:
+            raise ValueError(f"unknown sign language {sign_lang!r}")
+        parsed = parse_entries(entries)
+        self.dictionaries.setdefault(session_id, {})[sign_lang] = parsed
+        return len(parsed)
 
     def history(self, session_id: str) -> list[str]:
         snap = self.graph.get_state({"configurable": {"thread_id": session_id}})

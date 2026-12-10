@@ -29,7 +29,20 @@ def test_health_and_modes(client):
     h = client.get("/api/health").json()
     assert h["ok"] and h["library"]["ase"] == 2
     modes = {m["id"] for m in client.get("/api/modes").json()}
-    assert modes == {"doctor", "pharmacy", "office"}
+    assert modes == {"doctor", "pharmacy", "office", "demo"}
+
+
+def test_demo_snaps_to_the_closest_sentence(client):
+    with client.websocket_connect("/ws/s7") as ws:
+        def sign(*cands, lang="en"):
+            ws.send_json({"type": "signs", "sign_lang": "ase", "spoken_lang": lang, "mode": "demo",
+                          "signs": [{"candidates": c} for c in cands]})
+            return ws.receive_json()
+        # Only two of four signs read, one of them as second guess: still the right sentence.
+        out = sign([["HELLO", 0.7]], [["HOT", 0.5], ["DOCTOR", 0.3]])
+        assert out["text"] == "Hello, I want a doctor." and out["confirm"] is None
+        assert sign([["HAVE", 0.6]], [["FEVER", 0.8]], [["OWIE", 0.9]], lang="de")["text"] == "Ich habe Fieber und Schmerzen."
+        assert sign([["HUNGRY", 0.9]], lang="es")["text"] == "Tengo hambre."
 
 
 def test_phrase_packs_cover_all_languages():
@@ -70,6 +83,30 @@ def test_text_to_sign_validates_against_library(client):
     item = out["items"][0]
     assert item["type"] == "spell" and [l["letter"] for l in item["letters"]] == list("ANNA")
     assert item["letters"][0]["frames"] is not None
+
+
+def test_personal_dictionary(client):
+    pain = [[[0.1, 0.2]] * 104] * 32
+    with client.websocket_connect("/ws/s6") as ws:
+        ws.send_json({"type": "dictionary", "sign_lang": "ase", "entries": [
+            {"gloss": "pain", "words": "pain, ache", "frames": pain},     # recorded: the avatar can sign it
+            {"gloss": "OWIE", "words": "hurt, sore", "frames": None},     # words only: an existing sign
+        ]})
+        # The signer's own recording is played; "sore" maps to the library sign OWIE.
+        ws.send_json({"type": "text", "text": "ache sore", "spoken_lang": "en", "sign_lang": "ase"})
+        out = ws.receive_json()
+        assert out["glosses"] == ["PAIN", "OWIE"]
+        assert out["items"][0]["frames"][0][0] == [0.1, 0.2] and out["items"][1]["type"] == "sign"
+        # A recognized personal sign reads as its first word.
+        ws.send_json({"type": "signs", "sign_lang": "ase", "spoken_lang": "en",
+                      "signs": [{"candidates": [["PAIN", 0.9]]}]})
+        assert ws.receive_json()["text"] == "Pain."
+        # Malformed entries are refused and the socket stays open.
+        ws.send_json({"type": "dictionary", "sign_lang": "ase", "entries": [{"gloss": "BAD WORD"}]})
+        assert ws.receive_json()["type"] == "error"
+        ws.send_json({"type": "dictionary", "sign_lang": "ase",
+                      "entries": [{"gloss": "X", "frames": [[[0, 0]] * 5] * 32}]})
+        assert ws.receive_json()["type"] == "error"
 
 
 def test_memory_and_summary(client):

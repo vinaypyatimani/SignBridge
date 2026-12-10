@@ -6,6 +6,8 @@ client -> server
     {"type": "signs", "sign_lang": "ase", "spoken_lang": "en", "mode": "doctor",
      "signs": [{"candidates": [["HEADACHE", 0.82], ["HEAD", 0.09], ...]}, ...]}
     {"type": "text", "text": "Where does it hurt?", "spoken_lang": "en", "sign_lang": "ase", "mode": "doctor"}
+    {"type": "dictionary", "sign_lang": "ase", "entries": [{"gloss": "PAIN", "words": "pain, hurt",
+     "frames": [[[x, y] x 104] x 32] | null}, ...]}      (no reply; see app/dictionary.py)
 
 server -> client
     {"type": "caption", "text": ..., "glosses": [...], "confidence": 0.9, "confirm": null | {...}}
@@ -89,6 +91,9 @@ def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
             while True:
                 msg = await socket.receive_json()
                 try:
+                    if msg.get("type") == "dictionary":  # no reply: the next turns simply use it
+                        agent.set_dictionary(session_id, msg["sign_lang"], msg.get("entries", []))
+                        continue
                     common = {"sign_lang": msg["sign_lang"], "spoken_lang": msg["spoken_lang"],
                               "mode": msg.get("mode")}
                     if msg.get("type") == "signs":
@@ -108,6 +113,9 @@ def create_app(settings: Settings | None = None, converter=None) -> FastAPI:
                 await socket.send_json(out)
         except WebSocketDisconnect:
             pass
+        finally:
+            # The browser sends the dictionary again when it reconnects; don't keep it meanwhile.
+            agent.dictionaries.pop(session_id, None)
 
     return app
 

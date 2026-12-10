@@ -29,6 +29,7 @@ export class Conversation {
   private ws: WebSocket | null = null;
   private queue: string[] = [];
   private closed = false;
+  private dictionary: string | null = null;
   readonly id = crypto.randomUUID();
 
   constructor(private onMessage: (m: ServerMessage) => void, private onStatus: (s: "open" | "closed") => void) {
@@ -39,6 +40,7 @@ export class Conversation {
     const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/${this.id}`);
     ws.onopen = () => {
       this.onStatus("open");
+      if (this.dictionary) ws.send(this.dictionary); // the server forgets it when a socket closes
       for (const m of this.queue.splice(0)) ws.send(m);
     };
     ws.onmessage = (e) => this.onMessage(JSON.parse(e.data));
@@ -58,6 +60,12 @@ export class Conversation {
   sendSigns(signs: Candidate[][], s: Settings) {
     this.send({ type: "signs", sign_lang: s.signLang, spoken_lang: s.spokenLang, mode: s.mode,
                 signs: signs.map((candidates) => ({ candidates })) });
+  }
+
+  /** The signer's personal dictionary ("My signs"); sent now and again on every reconnect. */
+  setDictionary(signLang: SignLang, entries: { gloss: string; words: string; frames: number[][][] | null }[]) {
+    this.dictionary = JSON.stringify({ type: "dictionary", sign_lang: signLang, entries });
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(this.dictionary);
   }
 
   sendText(text: string, s: Settings) {

@@ -180,6 +180,38 @@ h1, h2, p { margin: 0; }
 .confirm-sentence { text-align: left; border: 1.5px solid transparent; background: var(--surface); padding: 9px 14px; transition: border-color 0.15s; }
 .confirm-sentence:hover { border-color: var(--attention); }
 
+/* ── My signs ────────────────────────────────────────── */
+.button:not(.primary) { border: 1.5px solid var(--rule); background: var(--surface); color: var(--ink); }
+.button:not(.primary):hover:not(:disabled) { background: var(--surface-2); }
+.button:not(.primary)[aria-pressed="true"] { border-color: var(--ink); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.camera-frame.is-recording::after { box-shadow: inset 0 0 0 4px var(--attention); }
+.is-recording .live-dot { background: var(--attention); animation: pulse 1s ease-in-out infinite; }
+
+.my-signs { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: var(--surface-2); border-left: 3px solid var(--signal); animation: rise 0.25s var(--ease); }
+.my-signs-head { display: flex; align-items: center; justify-content: space-between; }
+.my-signs-head h3 { margin: 0; font-size: 1rem; }
+.my-signs p { margin: 0; }
+.my-signs-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px 12px; }
+.my-signs-form > :not(.field) { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; color: var(--ink-soft); }
+.field input { font: inherit; font-size: 0.9375rem; color: var(--ink); padding: 8px 10px; border: 1.5px solid var(--rule); background: var(--surface); border-radius: var(--radius); }
+.field input:focus { outline: 2px solid var(--signal); outline-offset: -1px; }
+.recorder { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 34px; }
+.recorder-text { font-weight: 700; }
+.takes { display: inline-flex; gap: 4px; }
+.takes span { width: 10px; height: 10px; border: 1.5px solid var(--ink); }
+.takes span.on { background: var(--ink); }
+.tag { font-size: 0.75rem; padding: 2px 8px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+.tag.ok { border-color: var(--ok); color: var(--ok); }
+.form-error { color: var(--attention); font-size: 0.875rem; }
+.my-signs-actions { display: flex; justify-content: flex-end; }
+.my-signs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.my-signs-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.my-signs-list .gloss { font-weight: 700; letter-spacing: 0.04em; }
+.my-sign-words { flex: 1; min-width: 0; color: var(--muted); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) { .my-signs-form { grid-template-columns: minmax(0, 1fr); } }
+
 /* ── Sign player ─────────────────────────────────────── */
 .player { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .player-stage { position: relative; height: clamp(260px, 44vh, 480px); overflow: hidden;

@@ -5,6 +5,9 @@ import { Conversation, fetchModes, fetchModeVocabulary, type Caption, type Serve
 import { BCP47, SIGN_NAMES, SIGN_TO_WRITTEN, SPOKEN_NAMES, strings } from "@/lib/i18n";
 import type { Candidate } from "@/lib/recognizer";
 import { ArrowsIcon, CloseIcon, FlipIcon, SendIcon } from "./icons";
+import { loadSigns, TAKES_NEEDED, toMovement, toServer, type CustomSign, type Movement } from "@/lib/customSigns";
+import type { HolisticFrame } from "@/lib/preprocess";
+import MySigns from "./MySigns";
 import SignerCamera from "./SignerCamera";
 import SignPlayer from "./SignPlayer";
 
@@ -29,6 +32,18 @@ export default function App() {
   const [summary, setSummary] = useState<string | null>(null);
   // In a setting (e.g. Medical appointment) the recognizer only predicts signs its phrases use.
   const [vocabulary, setVocabulary] = useState<ReadonlySet<string> | null>(null);
+  // "My signs": the signer's personal dictionary, kept in this browser.
+  const [mySigns, setMySigns] = useState<CustomSign[]>([]);
+  const [showMySigns, setShowMySigns] = useState(false);
+  const [takes, setTakes] = useState<Movement[] | null>(null); // recording a new sign
+  const [cameraOn, setCameraOn] = useState(false);
+  useEffect(() => { setMySigns(loadSigns(signLang)); setTakes(null); }, [signLang]);
+  const onTake = takes && takes.length < TAKES_NEEDED
+    ? (frames: HolisticFrame[]) => {
+        const m = toMovement(frames);
+        if (m) setTakes((t) => (t && t.length < TAKES_NEEDED ? [...t, m] : t));
+      }
+    : null;
 
   useEffect(() => {
     if (!mode) { setVocabulary(null); return; }
@@ -82,6 +97,15 @@ export default function App() {
     fetchModes().then(setModes).catch(() => setModes([]));
     return () => conv.current?.close();
   }, [onMessage]);
+
+  // The server uses the dictionary for both directions; it is re-sent on every reconnect.
+  useEffect(() => { conv.current?.setDictionary(signLang, toServer(mySigns)); }, [mySigns, signLang, onMessage]);
+
+  function previewSign(s: CustomSign) {
+    if (!s.reference) return;
+    setSequence({ type: "sign_sequence", text: s.words || s.gloss, simplified: s.words || s.gloss, glosses: [s.gloss],
+      items: [{ type: "sign", gloss: s.gloss, frames: s.reference }], fps: 20, not_in_library: [] });
+  }
 
   const flush = useCallback(() => {
     setPending((p) => {
@@ -173,14 +197,24 @@ export default function App() {
                 <input type="checkbox" role="switch" checked={blurBackground} onChange={(e) => setBlurBackground(e.target.checked)} />
                 <span>{tSigner.blurBackground}</span>
               </label>
+              <button className="button small" aria-pressed={showMySigns} onClick={() => setShowMySigns((v) => !v)}>
+                {showMySigns ? tSigner.mySigns : tSigner.addSign}{mySigns.length > 0 && ` (${mySigns.length})`}
+              </button>
             </div>
           </div>
 
           <SignerCamera signLang={signLang} leftHanded={leftHanded} blurBackground={blurBackground} vocabulary={vocabulary} t={tSigner}
+            mySigns={mySigns} onTake={onTake} onCameraOn={setCameraOn}
             caption={lastSignerTurn ? { id: lastSignerTurn.id, text: lastSignerTurn.text } : null}
             onSign={(c) => setPending((p) => [...p, c])}
             onSpelled={(w) => setPending((p) => [...p, [[`FS:${w}`, 1]]])}
             onUtteranceEnd={flush} />
+
+          {showMySigns && (
+            <MySigns t={tSigner} signLang={signLang} signs={mySigns} onSigns={setMySigns}
+              takes={takes} onTakes={setTakes} cameraOn={cameraOn} onPreview={previewSign}
+              onClose={() => setShowMySigns(false)} />
+          )}
 
           {pending.length > 0 && (
             <div className="pending">

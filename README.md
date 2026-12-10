@@ -55,6 +55,20 @@ Choose **Medical appointment** under Setting. The agent then retrieves matching 
 
 The phrase glosses are drafts: have Deaf signers review them before real use. TriSign is a communication aid, not a replacement for a qualified medical interpreter.
 
+### My signs (personal dictionary)
+
+**Add sign** on the signer side opens a personal dictionary, stored only in the browser (`localStorage`):
+
+- **Record a sign**: name it (e.g. `PAIN`), give the words it means, and sign it three times. It is
+  recognized by matching your landmarks against the three takes (dynamic time warping on the hand
+  points, threshold scaled by how much your own takes differ), so no retraining is needed. The
+  median of the takes is sent to the server, and the avatar signs it when a sentence needs it.
+- **Words only**: link words to a sign the library already has (e.g. `OWIE` = hurt, ache). The
+  language model uses these as hints in both directions.
+
+The server keeps the dictionary in memory for the open connection only (`backend/app/dictionary.py`).
+Personal signs are matched for this signer, not across signers.
+
 ## Deploying
 
 The web app runs on Vercel and the API on Render (Docker, Frankfurt): see [DEPLOY.md](DEPLOY.md).

@@ -1,0 +1,19 @@
+{
+  "mode": "demo",
+  "title": {"en": "Demo (3 sentences)", "de": "Demo (3 Sätze)", "es": "Demo (3 frases)"},
+  "note": "Closed demo set: recognition is limited to these signs and every utterance becomes the closest of these sentences. ME, WANT, DOCTOR and FEVER are not in the recognition model: record them under Add sign.",
+  "closed": true,
+  "phrases": [
+    {"id": "hello-doctor", "topic": "demo",
+     "text": {"en": "Hello, I want a doctor.", "de": "Hallo, ich möchte einen Arzt.", "es": "Hola, quiero un médico."},
+     "gloss": {"ase": ["HELLO", "ME", "WANT", "DOCTOR"], "gsg": ["HALLO", "ICH", "WOLLEN", "ARZT"],
+               "ssp": ["HOLA", "YO", "QUERER", "MÉDICO"]}},
+    {"id": "fever-pain", "topic": "demo",
+     "text": {"en": "I have a fever and pain.", "de": "Ich habe Fieber und Schmerzen.", "es": "Tengo fiebre y dolor."},
+     "gloss": {"ase": ["ME", "HAVE", "FEVER", "OWIE"], "gsg": ["ICH", "HABEN", "FIEBER", "SCHMERZ"],
+               "ssp": ["YO", "TENER", "FIEBRE", "DOLOR"]}},
+    {"id": "hungry", "topic": "demo",
+     "text": {"en": "I am hungry.", "de": "Ich habe Hunger.", "es": "Tengo hambre."},
+     "gloss": {"ase": ["ME", "HUNGRY"], "gsg": ["ICH", "HUNGER"], "ssp": ["YO", "HAMBRE"]}}
+  ]
+}

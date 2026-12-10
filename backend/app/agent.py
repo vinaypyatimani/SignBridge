@@ -89,15 +89,6 @@ class SignAgent:
 
     def sign_to_text(self, state: State) -> dict:
         cands = [[(g, float(p)) for g, p in c] for c in state["candidates"]]
-        pack = self.packs.get(state.get("mode"))
-        if pack and pack.closed:  # demo: the closest scripted sentence, no free text
-            best = pack.best_by_signs(cands, state["sign_lang"])
-            if best:
-                text = best.text[state["spoken_lang"]]
-                short = SIGN_LANGUAGES[state["sign_lang"]]["short"]
-                return {"result": {"type": "caption", "text": text, "glosses": best.gloss[state["sign_lang"]],
-                                   "confidence": 0.95, "confirm": None},
-                        "history": [f"Signer ({short}): {text}"]}
         res = self.converter.sign_to_text(state["sign_lang"], state["spoken_lang"], cands,
                                           self._context(state), state.get("history", []),
                                           dictionary=meanings(self._dictionary(state)) or None)

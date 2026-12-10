@@ -29,20 +29,7 @@ def test_health_and_modes(client):
     h = client.get("/api/health").json()
     assert h["ok"] and h["library"]["ase"] == 2
     modes = {m["id"] for m in client.get("/api/modes").json()}
-    assert modes == {"doctor", "pharmacy", "office", "demo"}
-
-
-def test_demo_snaps_to_the_closest_sentence(client):
-    with client.websocket_connect("/ws/s7") as ws:
-        def sign(*cands, lang="en"):
-            ws.send_json({"type": "signs", "sign_lang": "ase", "spoken_lang": lang, "mode": "demo",
-                          "signs": [{"candidates": c} for c in cands]})
-            return ws.receive_json()
-        # Only two of four signs read, one of them as second guess: still the right sentence.
-        out = sign([["HELLO", 0.7]], [["HOT", 0.5], ["DOCTOR", 0.3]])
-        assert out["text"] == "Hello, I want a doctor." and out["confirm"] is None
-        assert sign([["HAVE", 0.6]], [["FEVER", 0.8]], [["OWIE", 0.9]], lang="de")["text"] == "Ich habe Fieber und Schmerzen."
-        assert sign([["HUNGRY", 0.9]], lang="es")["text"] == "Tengo hambre."
+    assert modes == {"doctor", "pharmacy", "office"}
 
 
 def test_phrase_packs_cover_all_languages():

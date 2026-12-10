@@ -108,12 +108,8 @@ def fuse(*rankings: list[int], weights: list[float] | None = None) -> list[int]:
 
 
 class PhrasePack:
-    def __init__(self, mode: str, title: dict[str, str], phrases: list[Phrase], vocabulary: dict[str, list],
-                 closed: bool = False):
+    def __init__(self, mode: str, title: dict[str, str], phrases: list[Phrase], vocabulary: dict[str, list]):
         self.mode, self.title, self.phrases = mode, title, phrases
-        # A closed pack (the demo) only ever says one of its phrases: the signer's utterance becomes
-        # the best-matching phrase instead of a free sentence.
-        self.closed = closed
         # Glosses used by the pack per sign language (derived when the file does not list them).
         self.vocabulary = vocabulary or {
             lang: sorted({g for p in phrases for g in p.gloss.get(lang, [])})
@@ -134,7 +130,7 @@ class PhrasePack:
     def load(cls, path: Path) -> "PhrasePack":
         d = json.loads(path.read_text(encoding="utf-8"))
         phrases = [Phrase(p["id"], p["text"], p.get("gloss", {}), p.get("topic", "")) for p in d["phrases"]]
-        return cls(d["mode"], d["title"], phrases, d.get("vocabulary", {}), bool(d.get("closed", False)))
+        return cls(d["mode"], d["title"], phrases, d.get("vocabulary", {}))
 
     # ------------------------------------------------------------ embeddings
     def index(self, embedder: Embedder) -> None:
@@ -196,12 +192,6 @@ class PhrasePack:
         ranked = fuse(self._bm25(query, 20), self._dense(query, 20),
                       weights=[TEXT_WEIGHTS["bm25"], TEXT_WEIGHTS["dense"]])
         return [self.phrases[i] for i in ranked[:k]]
-
-    def best_by_signs(self, candidates: Candidates, sign_lang: str) -> Phrase | None:
-        """The phrase the signed glosses cover best, or None when no gloss matches any phrase.
-        All five candidates per sign count, so a sign ranked second still points the right way."""
-        ranked = self._gloss_match([[(g, p) for g, p in c] for c in candidates if c], sign_lang, 1)
-        return self.phrases[ranked[0]] if ranked else None
 
     def search_signs(self, candidates: Candidates, sign_lang: str, k: int = 8) -> list[Phrase]:
         """Phrases for what the camera recognized: gloss matches first, then meaning."""

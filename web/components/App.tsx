@@ -203,18 +203,21 @@ export default function App() {
             </div>
           </div>
 
-          <SignerCamera signLang={signLang} leftHanded={leftHanded} blurBackground={blurBackground} vocabulary={vocabulary} t={tSigner}
-            mySigns={mySigns} onTake={onTake} onCameraOn={setCameraOn}
-            caption={lastSignerTurn ? { id: lastSignerTurn.id, text: lastSignerTurn.text } : null}
-            onSign={(c) => setPending((p) => [...p, c])}
-            onSpelled={(w) => setPending((p) => [...p, [[`FS:${w}`, 1]]])}
-            onUtteranceEnd={flush} />
+          {/* While adding signs: a portrait camera with the form beside it. */}
+          <div className={`signer-body ${showMySigns ? "is-adding" : ""}`}>
+            <SignerCamera signLang={signLang} leftHanded={leftHanded} blurBackground={blurBackground} vocabulary={vocabulary} t={tSigner}
+              mySigns={mySigns} onTake={onTake} onCameraOn={setCameraOn}
+              caption={showMySigns ? null : lastSignerTurn ? { id: lastSignerTurn.id, text: lastSignerTurn.text } : null}
+              onSign={(c) => setPending((p) => [...p, c])}
+              onSpelled={(w) => setPending((p) => [...p, [[`FS:${w}`, 1]]])}
+              onUtteranceEnd={flush} />
 
-          {showMySigns && (
-            <MySigns t={tSigner} signLang={signLang} signs={mySigns} onSigns={setMySigns}
-              takes={takes} onTakes={setTakes} cameraOn={cameraOn} onPreview={previewSign}
-              onClose={() => setShowMySigns(false)} />
-          )}
+            {showMySigns && (
+              <MySigns t={tSigner} signLang={signLang} signs={mySigns} onSigns={setMySigns}
+                takes={takes} onTakes={setTakes} cameraOn={cameraOn} onPreview={previewSign}
+                onClose={() => setShowMySigns(false)} />
+            )}
+          </div>
 
           {pending.length > 0 && !showMySigns && (
             <div className="pending">
